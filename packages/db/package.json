@@ -2,5 +2,17 @@
   "name": "@hr/db",
   "version": "0.0.0",
   "private": true,
-  "description": "D1 (SQLite) migrations and seed data. Applied by apps/api via wrangler."
+  "type": "module",
+  "description": "Schema, SqlClient (D1 + bun:sqlite), mappers, repository and seed for the policy engine.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./bun": "./src/bun-client.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "seed:generate": "bun scripts/generate-seed.ts"
+  },
+  "dependencies": {
+    "@hr/core": "workspace:*"
+  }
 }

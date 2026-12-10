@@ -40,6 +40,9 @@
     "packages/db": {
       "name": "@hr/db",
       "version": "0.0.0",
+      "dependencies": {
+        "@hr/core": "workspace:*",
+      },
     },
   },
   "packages": {
