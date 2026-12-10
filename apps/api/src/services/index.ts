@@ -11,7 +11,12 @@ import { setupService } from './setup'
 import { queryService } from './queries'
 import { timeReconcileService } from './reconcile-time'
 
-export interface AppDeps { db: SqlClient; today: () => ISODate }
+export interface AppDeps {
+  db: SqlClient
+  today: () => ISODate
+  /** Deployed dashboard origins allowed by CORS, besides localhost:3000. */
+  webOrigins?: string[]
+}
 
 export function createServices({ db, today }: AppDeps) {
   const repo = createRepository(db)

@@ -1,18 +1,21 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "hr-api",
+  "name": "precept-api",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
-  "vars": { "APP_TODAY": "2026-12-10" },
+  "vars": {
+    // The demo dataset is anchored to this date; remove it to use the real UTC date.
+    "APP_TODAY": "2026-12-10",
+    // The deployed dashboard, allowed by CORS (localhost:3000 always is).
+    "WEB_ORIGIN": "https://precept-web.rajjayavant.workers.dev"
+  },
   // The daily update (time-based changes such as tenure anniversaries): 18:31 UTC is about 00:01 IST.
   "triggers": { "crons": ["31 18 * * *"] },
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "hr-db",
-      // Placeholder. Local development only uses --local; create a real database and put
-      // its id here before running any of the remote scripts (deploy:api, db:remote:*).
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "precept-db",
+      "database_id": "b77156a6-89e6-4b98-a2fa-8f88b59489d2",
       "migrations_dir": "../../packages/db/migrations"
     }
   ]

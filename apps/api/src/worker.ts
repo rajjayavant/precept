@@ -6,7 +6,8 @@ import { createApp } from './app'
 import { resolveToday } from './lib/today'
 import { createServices, type Services } from './services'
 
-interface Env { DB: D1Like; APP_TODAY?: string }
+/** WEB_ORIGIN: the deployed dashboard's origin(s), comma separated, allowed by CORS. */
+interface Env { DB: D1Like; APP_TODAY?: string; WEB_ORIGIN?: string }
 /** The parts of Cloudflare's ExecutionContext this file uses (avoids the global workers types). */
 interface WaitUntil { waitUntil(promise: Promise<unknown>): void }
 
@@ -14,7 +15,8 @@ let cached: { services: Services; app: Hono } | undefined
 
 function setup(env: Env) {
   if (!cached) {
-    const deps = { db: d1Client(env.DB), today: () => resolveToday(env.APP_TODAY) }
+    const webOrigins = (env.WEB_ORIGIN ?? '').split(',').map((o) => o.trim()).filter(Boolean)
+    const deps = { db: d1Client(env.DB), today: () => resolveToday(env.APP_TODAY), webOrigins }
     const services = createServices(deps)
     cached = { services, app: createApp(deps, services) }
   }

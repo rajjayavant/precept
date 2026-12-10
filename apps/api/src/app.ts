@@ -24,7 +24,7 @@ const LOCAL_WEB = ['http://localhost:3000', 'http://127.0.0.1:3000']
 export function createApp(deps: AppDeps, services = createServices(deps)): Hono {
   const s = services
   return new Hono()
-    .use('*', cors({ origin: LOCAL_WEB, allowMethods: ['GET', 'POST', 'PATCH', 'OPTIONS'], allowHeaders: ['Content-Type'] }))
+    .use('*', cors({ origin: [...LOCAL_WEB, ...(deps.webOrigins ?? [])], allowMethods: ['GET', 'POST', 'PATCH', 'OPTIONS'], allowHeaders: ['Content-Type'] }))
     .onError(handleError)
     .notFound(handleNotFound)
     .route('/health', healthRoutes(s))

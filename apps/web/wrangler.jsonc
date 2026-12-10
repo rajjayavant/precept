@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The dashboard on Cloudflare Workers, built by OpenNext (bun run deploy:web).
+  // It reads the API over HTTPS; NEXT_PUBLIC_API_URL is baked in at build time.
+  "name": "precept-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [
+    // OpenNext calls itself through this binding; the name must match the Worker's name.
+    { "binding": "WORKER_SELF_REFERENCE", "service": "precept-web" }
+  ]
+}

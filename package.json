@@ -19,6 +19,7 @@
     "dev:worker": "bun run --cwd apps/api db:local:d1 && bun run --cwd apps/api dev:worker",
     "db:local:d1": "bun run --cwd apps/api db:local:d1",
     "deploy:api": "bun run --cwd apps/api deploy",
+    "deploy:web": "bun run --cwd apps/web deploy",
     "db:remote:migrate": "bun run --cwd apps/api db:remote:migrate",
     "db:remote:seed": "bun run --cwd apps/api db:remote:seed",
     "test:ui": "bun run --cwd apps/web test:ui",

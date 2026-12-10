@@ -12,6 +12,7 @@ policies (time off, pay schedule, apps, trainings and more) to employees. Precep
 policies for any date, settles conflicts deterministically, explains each decision, previews a change before
 it is saved, and keeps a dated assignment history with an audit trail.
 
+- **Live demo:** https://precept-web.rajjayavant.workers.dev (API: https://precept-api.rajjayavant.workers.dev/health)
 - **Demo video:** _[link]_
 - **Development recording:** _[link]_
 
@@ -21,7 +22,7 @@ The brief is in [docs/ASSIGNMENT.md](docs/ASSIGNMENT.md); the API is documented 
 
 - [Bun](https://bun.sh) 1.2 or later
 - Ports **3000** (web) and **8787** (API) free
-- Only for `bun run dev:worker`: Node.js 22 or later (wrangler needs it). No Cloudflare account or login.
+- Only for `bun run dev:worker` and deploying: Node.js 22 or later (wrangler needs it). Local development needs no Cloudflare account.
 
 ## Run
 
@@ -145,16 +146,29 @@ Stored assignments cover history up to today. Any other date is computed by the 
 | `docs/` | Brief, API reference, branding kit and the social preview image |
 | `design/brand` | Brand source images (not served) |
 
-## Cloudflare Workers (optional)
+## Cloudflare Workers
 
-The same app runs on Workers with D1. Everything here is local; `database_id` in `apps/api/wrangler.jsonc`
-is a placeholder.
+The live demo runs entirely on Cloudflare: the API as the `precept-api` Worker with the `precept-db` D1
+database (binding `DB`), and the dashboard as the `precept-web` Worker, built by
+[OpenNext](https://opennext.js.org/cloudflare). The API's cron trigger runs the daily update at 18:31 UTC.
+`APP_TODAY` pins the demo to 2026-12-10, the date the sample data is written around; remove it from
+`apps/api/wrangler.jsonc` to follow the real date. Local development never touches these.
 
 | Command | What |
 |---|---|
+| `bun run deploy:api` | Deploy the API Worker (`apps/api/wrangler.jsonc`) |
+| `bun run deploy:web` | Build the dashboard with OpenNext and deploy it (`apps/web/wrangler.jsonc`). The API and site URLs are baked in at build time (`NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`) |
+| `bun run db:remote:migrate` | Apply new migrations to the remote D1 database |
+| `bun run db:remote:seed` | Load `seed.sql` into the remote database (only into an empty one) |
 | `bun run dev:worker` | Load migrations and `seed.sql` into local D1, then `wrangler dev` on port 8788 |
 | `bun run db:local:d1` | Only the local D1 load |
-| `bun run deploy:api`, `db:remote:migrate`, `db:remote:seed` | For a real deployment: create a D1 database and set its id first |
+
+To deploy to another account: `wrangler d1 create <name>`, put its id in `apps/api/wrangler.jsonc`, run the
+two `db:remote` scripts and `deploy:api`, then `deploy:web` with `NEXT_PUBLIC_API_URL` and
+`NEXT_PUBLIC_SITE_URL` set, and add the dashboard's origin to `WEB_ORIGIN` (CORS) in the API config.
+
+The demo has no sign-in: anyone with the link can view and change its data. To start over, empty the
+database and run `db:remote:seed` again.
 
 ## Other scripts
 
