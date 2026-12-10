@@ -1,0 +1,14 @@
+node_modules/
+.wrangler/
+.next/
+.dev/
+dist/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.env.local
+.env*.local
+.dev.vars
+.DS_Store
+*.log
+.playwright-mcp/

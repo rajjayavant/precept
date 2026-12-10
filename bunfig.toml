@@ -1,0 +1,3 @@
+[test]
+# Only look for tests in our own source, never in build output or wrangler state.
+root = "packages"

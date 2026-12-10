@@ -1,0 +1,20 @@
+{
+  "name": "@hr/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 3001 --ip 127.0.0.1 --show-interactive-dev-session=false",
+    "db:migrate": "wrangler d1 migrations apply DB --local",
+    "db:seed": "wrangler d1 execute DB --local --file ../../packages/db/seed.sql",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@hr/core": "workspace:*",
+    "hono": "^5.0.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261208.1",
+    "wrangler": "^4.172.1"
+  }
+}
