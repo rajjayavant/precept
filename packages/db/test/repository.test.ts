@@ -13,9 +13,10 @@ const seeded = async () => {
 describe('migrate', () => {
   test('applies once, tracked in _migrations', async () => {
     const client = bunClient(openDatabase(':memory:'))
-    expect(await migrate(client, readMigrations(MIGRATIONS_DIR))).toEqual(['0001_init.sql'])
+    const all = ['0001_init.sql', '0002_job_runs.sql']
+    expect(await migrate(client, readMigrations(MIGRATIONS_DIR))).toEqual(all)
     expect(await migrate(client, readMigrations(MIGRATIONS_DIR))).toEqual([])
-    expect(await client.all<{ name: string }>('SELECT name FROM _migrations')).toEqual([{ name: '0001_init.sql' }])
+    expect((await client.all<{ name: string }>('SELECT name FROM _migrations ORDER BY name')).map((r) => r.name)).toEqual(all)
   })
 })
 

@@ -4,6 +4,8 @@
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
   "vars": { "APP_TODAY": "2026-12-10" },
+  // The daily update (time-based changes such as tenure anniversaries): 18:31 UTC is about 00:01 IST.
+  "triggers": { "crons": ["31 18 * * *"] },
   "d1_databases": [
     {
       "binding": "DB",

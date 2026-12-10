@@ -7,6 +7,7 @@ import {
   type AssignmentRow, type CategoryRow, type ChangeRow, type EmployeeRow, type GroupPickRow, type GroupRow,
   type PolicyRow, type RuleRow, type UserRow,
 } from '../mappers'
+import { jobQueries } from './jobs'
 
 /** D1 allows at most 100 bound parameters per statement. */
 const CHUNK = 90
@@ -23,6 +24,7 @@ export const TABLES = ['employees', 'groups', 'group_picks', 'policy_categories'
 
 export function createRepository(db: SqlClient) {
   return {
+    ...jobQueries(db),
     /**
      * Every row of the six source tables as an engine Dataset. Fine at prototype scale.
      * In production: load one employee's records (plus their reports, for isManager), the

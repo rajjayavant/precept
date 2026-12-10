@@ -26,8 +26,12 @@ export function timeReconcileService({ db, repo, dataset, today }: Deps) {
       const at = new Date().toISOString()
       const root: ChangeLogEntry = {
         changeId: newId('chg'), at, actorId: 'system', objectType: 'assignment', objectId: `time:${from}..${to}`,
-        action: 'updated', before: null, after: { from, to, employees: [...firstDate.keys()].sort() }, causedBy: null,
-        note: `Daily time-based reconcile, ${from} to ${limit}`,
+        action: 'updated', before: null, causedBy: null,
+        after: {
+          from, to: limit, employees: [...firstDate.keys()].sort(),
+          reasons: triggers.filter((t) => t.date <= limit).map((t) => ({ date: t.date, reason: t.reason, employeeIds: t.employeeIds })),
+        },
+        note: `Daily update, ${from} to ${limit}`,
       }
       const existing = await repo.assignmentsFor([...firstDate.keys()])
       const plan = { close: [] as { assignmentId: Id; validTo: ISODate }[], remove: [] as Id[], open: [] as ReturnType<typeof buildAssignmentTimeline> }

@@ -8,6 +8,7 @@ import { changeRoutes } from './routes/changes'
 import { employeeRoutes } from './routes/employees'
 import { groupRoutes } from './routes/groups'
 import { healthRoutes } from './routes/health'
+import { jobRoutes } from './routes/jobs'
 import { metaRoutes } from './routes/meta'
 import { previewRoutes } from './routes/preview'
 import { reconcileRoutes } from './routes/reconcile'
@@ -19,8 +20,8 @@ export type { AppDeps }
 
 const LOCAL_WEB = ['http://localhost:3000', 'http://127.0.0.1:3000']
 
-export function createApp(deps: AppDeps): Hono {
-  const s = createServices(deps)
+export function createApp(deps: AppDeps, services = createServices(deps)): Hono {
+  const s = services
   return new Hono()
     .use('*', cors({ origin: LOCAL_WEB, allowMethods: ['GET', 'POST', 'PATCH', 'OPTIONS'], allowHeaders: ['Content-Type'] }))
     .onError(handleError)
@@ -35,4 +36,5 @@ export function createApp(deps: AppDeps): Hono {
     .route('/groups', groupRoutes(s))
     .route('/changes', changeRoutes(s))
     .route('/reconcile', reconcileRoutes(s))
+    .route('/jobs', jobRoutes(s))
 }

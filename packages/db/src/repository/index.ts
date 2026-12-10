@@ -1,3 +1,5 @@
 export { createRepository, TABLES } from './queries'
 export type { AssignmentWithPolicy, Repository } from './queries'
 export { statements } from './statements'
+export { jobStatements } from './jobs'
+export type { JobRun } from './jobs'
