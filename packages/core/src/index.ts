@@ -17,7 +17,12 @@ export { impactedEmployees, effectiveDateOf } from './engine/impact'
 export { preview } from './engine/preview'
 export { planAssignmentWrites } from './engine/assignments'
 export { findTimeTriggers } from './engine/triggers'
+export { describeCondition } from './engine/describe'
+export { buildAssignmentTimeline, planTimelineWrites } from './engine/timeline'
+export type { AssignmentSegment, TimelinePlan } from './engine/timeline'
+export { employeeRecordOn, isEmployedOn } from './engine/records'
+export { matchingEmployees } from './engine/impact'
 export { validateRule } from './validation/rules'
 export { validateGroup } from './validation/groups'
 
-export { fullName } from './compat/scaffold'
+export { fullName } from './compat/scaffold' // removed with the API rewrite

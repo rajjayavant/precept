@@ -18,9 +18,7 @@ export const sampleData: Dataset = {
 }
 
 export const sampleUsers: User[] = [
-  { userId: 'usr_maya', name: 'Maya Chen', role: 'admin', employeeId: 'emp_maya' },
-  { userId: 'usr_hannah', name: 'Hannah Lee', role: 'hr', employeeId: null },
-  { userId: 'usr_daniel', name: 'Daniel Kim', role: 'manager', employeeId: 'emp_daniel' },
-  { userId: 'usr_priya', name: 'Priya Sharma', role: 'employee', employeeId: 'emp_priya' },
+  { userId: 'usr_admin', name: 'Maya Chen', role: 'admin', employeeId: 'emp_maya' },
+  { userId: 'usr_hr', name: 'Hannah Lee', role: 'hr', employeeId: null },
   { userId: 'system', name: 'System', role: 'system', employeeId: null },
 ]

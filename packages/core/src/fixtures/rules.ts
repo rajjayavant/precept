@@ -14,7 +14,7 @@ function rule(s: RuleSpec): Rule {
     ruleId: `rule_${s.key}_v${version}`, ruleKey: s.key, version, name: s.name, policyId: s.policyId,
     condition: s.condition, effect: s.effect ?? 'include', priority: s.priority, isOverride: s.isOverride ?? false,
     validFrom: s.validFrom ?? START, validTo: s.validTo ?? null, status: 'active',
-    createdBy: 'usr_hannah', createdAt: `${s.validFrom ?? START}T09:00:00.000Z`,
+    createdBy: 'usr_hr', createdAt: `${s.validFrom ?? START}T09:00:00.000Z`,
   }
 }
 

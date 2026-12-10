@@ -18,7 +18,7 @@ export const sampleGroups: Group[] = [
 ]
 
 export const sampleGroupPicks: GroupPick[] = [
-  { groupId: 'pilot-program', employeeId: 'emp_daniel', mode: 'include', validFrom: '2026-03-01', validTo: null, addedBy: 'usr_hannah' },
-  { groupId: 'pilot-program', employeeId: 'emp_priya', mode: 'include', validFrom: '2026-11-01', validTo: null, addedBy: 'usr_daniel' },
-  { groupId: 'engineering-leads', employeeId: 'emp_wei', mode: 'exclude', validFrom: '2025-06-01', validTo: null, addedBy: 'usr_hannah' },
+  { groupId: 'pilot-program', employeeId: 'emp_daniel', mode: 'include', validFrom: '2026-03-01', validTo: null, addedBy: 'usr_hr' },
+  { groupId: 'pilot-program', employeeId: 'emp_priya', mode: 'include', validFrom: '2026-11-01', validTo: null, addedBy: 'usr_admin' },
+  { groupId: 'engineering-leads', employeeId: 'emp_wei', mode: 'exclude', validFrom: '2025-06-01', validTo: null, addedBy: 'usr_hr' },
 ]

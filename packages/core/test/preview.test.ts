@@ -56,7 +56,7 @@ describe('preview', () => {
   })
 
   test('group pick changes show group and policy differences', () => {
-    const [diff] = preview(sampleData, { type: 'group_picks_changed', groupId: 'pilot-program', include: ['emp_tom'], exclude: [], remove: [], effectiveFrom: SAMPLE_TODAY, actorId: 'usr_hannah' })
+    const [diff] = preview(sampleData, { type: 'group_picks_changed', groupId: 'pilot-program', include: ['emp_tom'], exclude: [], remove: [], effectiveFrom: SAMPLE_TODAY, actorId: 'usr_hr' })
     expect(diff).toMatchObject({ employeeId: 'emp_tom', groupsGained: ['pilot-program'], groupsLost: [] })
     expect(ids(diff?.gained ?? [])).toEqual(['pol_app_notion_ai'])
   })

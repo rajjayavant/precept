@@ -16,7 +16,7 @@ describe('applyChange', () => {
       { type: 'rule_saved', rule: makeRule({ ruleKey: 'exec_vacation', version: 2, policyId: 'pol_vacation_exec', condition: { all: [] }, validFrom: '2027-01-01' }) },
       { type: 'rule_ended', ruleKey: 'ca_sick', effectiveFrom: '2027-01-01' },
       { type: 'group_saved', group: { groupId: 'pilot-program', validFrom: '2027-01-01', validTo: null, name: 'Pilot v2', description: null, condition: null } },
-      { type: 'group_picks_changed', groupId: 'pilot-program', include: ['emp_tom'], exclude: ['emp_daniel'], remove: ['emp_priya'], effectiveFrom: '2027-01-01', actorId: 'usr_hannah' },
+      { type: 'group_picks_changed', groupId: 'pilot-program', include: ['emp_tom'], exclude: ['emp_daniel'], remove: ['emp_priya'], effectiveFrom: '2027-01-01', actorId: 'usr_hr' },
     ]
     for (const c of changes) applyChange(frozen, c) // would throw on a frozen object if it mutated
     expect(JSON.stringify(frozen)).toBe(snapshot)
@@ -68,7 +68,7 @@ describe('applyChange', () => {
   })
 
   test('group_picks_changed closes open picks and adds new ones', () => {
-    const after = applyChange(frozen, { type: 'group_picks_changed', groupId: 'pilot-program', include: ['emp_tom'], exclude: ['emp_daniel'], remove: ['emp_priya'], effectiveFrom: '2027-01-01', actorId: 'usr_hannah' })
+    const after = applyChange(frozen, { type: 'group_picks_changed', groupId: 'pilot-program', include: ['emp_tom'], exclude: ['emp_daniel'], remove: ['emp_priya'], effectiveFrom: '2027-01-01', actorId: 'usr_hr' })
     const picks = after.groupPicks.filter((p) => p.groupId === 'pilot-program').map((p) => [p.employeeId, p.mode, p.validFrom, p.validTo])
     expect(picks).toEqual([
       ['emp_daniel', 'include', '2026-03-01', '2027-01-01'],
