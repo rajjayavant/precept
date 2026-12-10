@@ -1,6 +1,6 @@
-// `bun run dev`: apply local D1 migrations, seed, then run api + web together.
+// `bun run dev`: run the API (Bun + SQLite, port 8787) and the web app (Next.js, port 3000) together.
 // Ctrl-C (or `bun run stop` from another terminal) shuts both down.
-import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { spawn, type ChildProcess } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import {
   PID_FILE, SERVICES, STATE_DIR, describePid, isAlive, killGroup, groupAlive,
@@ -30,16 +30,7 @@ for (const [name, svc] of Object.entries(SERVICES)) {
   }
 }
 
-// 2. Local database: migrations, then idempotent seed. CI=1 skips wrangler's confirm prompt.
-for (const script of ["db:migrate", "db:seed"]) {
-  console.log(`[dev] ${script}`);
-  const r = spawnSync("bun", ["run", script], {
-    cwd: SERVICES.api.cwd,
-    stdio: "inherit",
-    env: { ...env, CI: "1" },
-  });
-  if (r.status !== 0) fail(`${script} failed (exit ${r.status}).`);
-}
+// 2. The API creates, migrates and seeds ./.data/hr.sqlite on first start (bun run db:reset to start over).
 
 // 3. Start both servers, each in its own process group so stop can kill the whole tree.
 const children: Record<ServiceName, ChildProcess> = {} as never;
@@ -114,7 +105,7 @@ const ready = await Promise.all(
 );
 if (ready.every(Boolean)) {
   console.log(
-    `\n[dev] ready\n  web  http://localhost:${SERVICES.web.port}\n  api  http://localhost:${SERVICES.api.port}/health\n` +
+    `\n[dev] ready\n  web  http://localhost:${SERVICES.web.port}\n  api  http://localhost:${SERVICES.api.port}/health\n  demo bun run demo\n` +
       `  stop: Ctrl-C here, or \`bun run stop\` from another terminal\n`,
   );
 } else if (!shuttingDown) {

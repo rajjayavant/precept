@@ -8,7 +8,7 @@ export const STATE_DIR = join(ROOT, ".dev");
 export const PID_FILE = join(STATE_DIR, "pids.json");
 
 export const SERVICES = {
-  api: { port: 3001, cwd: join(ROOT, "apps/api"), url: "http://127.0.0.1:3001/health" },
+  api: { port: 8787, cwd: join(ROOT, "apps/api"), url: "http://127.0.0.1:8787/health" },
   web: { port: 3000, cwd: join(ROOT, "apps/web"), url: "http://127.0.0.1:3000/" },
 } as const;
 export type ServiceName = keyof typeof SERVICES;

@@ -1,4 +1,4 @@
-// `bun run stop`: stop what `bun run dev` started and make sure ports 3000/3001 are free.
+// `bun run stop`: stop what `bun run dev` started and make sure ports 3000/8787 are free.
 import { rmSync } from "node:fs";
 import {
   PID_FILE, SERVICES, belongsToRepo, describePid, groupAlive, isAlive, killGroup,
