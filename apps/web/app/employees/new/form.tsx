@@ -1,91 +1,108 @@
 'use client'
 import type { AssignmentDiff, Employee } from '@hr/core'
-import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { ViaBadge } from '../../../components/Badges'
-import { EmployeeFields, toRecord, type FieldValues } from '../../../components/EmployeeFields'
-import { ErrorNotice } from '../../../components/ErrorNotice'
-import { api } from '../../../lib/api'
-import { formatDate, slug } from '../../../lib/format'
-import type { AttributeMeta, Person, WriteResult } from '../../../lib/types'
+import { toast } from 'sonner'
+import { DiffList } from '@/components/diff/DiffList'
+import { PendingChangesCard } from '@/components/diff/PendingChangesCard'
+import { EmployeeFields, toRecord, type FieldValues } from '@/components/employees/EmployeeFields'
+import { ActionBar } from '@/components/form/ActionBar'
+import { DateInput, isIsoDate } from '@/components/form/DateInput'
+import { LiveStatus } from '@/components/form/ErrorSummary'
+import { describedBy, Field, FormSection } from '@/components/form/Field'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { api } from '@/lib/api'
+import { errorMessage, fieldErrors } from '@/lib/errors'
+import { formatDate, slug } from '@/lib/format'
+import type { AttributeMeta, Person } from '@/lib/types'
+import { validateEmployeeFields } from '../[id]/edit/validate'
 
 const START: FieldValues = {
   level: 'IC2', department: '', employmentType: 'full_time', payType: 'salaried', workCountry: 'US', workState: '',
   workCity: '', workArrangement: 'onsite', homeCountry: 'US', homeState: '', managerId: '', status: 'active', legalEntity: 'Foresight Inc.',
 }
+type Basics = { name: string; email: string; title: string; joinDate: string }
 
 export function NewEmployeeForm({ today, attributes, people }: { today: string; attributes: AttributeMeta[]; people: Person[] }) {
+  const router = useRouter()
   const [values, setValues] = useState(START)
-  const [basics, setBasics] = useState({ name: '', email: '', title: '', joinDate: today })
-  const [diff, setDiff] = useState<AssignmentDiff | null>(null)
-  const [saved, setSaved] = useState<WriteResult | null>(null)
-  const [error, setError] = useState<unknown>(null)
+  const [basics, setBasics] = useState<Basics>({ name: '', email: '', title: '', joinDate: today })
+  const [diffs, setDiffs] = useState<AssignmentDiff[] | null>(null)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [status, setStatus] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const id = `emp_${slug(basics.name)}`
+  const names = Object.fromEntries(people.map((p) => [p.employeeId, p.name]))
 
-  const complete = basics.name.trim() && basics.email.trim() && basics.title.trim() && values.department.trim() && basics.joinDate
   const employee = (): Employee => ({
-    ...toRecord(values),
-    employeeId: `emp_${slug(basics.name)}`,
-    validFrom: basics.joinDate < today ? basics.joinDate : today,
-    validTo: null,
+    ...toRecord(values), employeeId: id, validFrom: basics.joinDate < today ? basics.joinDate : today, validTo: null,
     name: basics.name.trim(), email: basics.email.trim(), title: basics.title.trim(), joinDate: basics.joinDate,
     exitDate: null, status: basics.joinDate > today ? 'pre_hire' : 'active', custom: {}, changeNote: 'Hired',
   })
-  const setBasic = (k: keyof typeof basics) => (e: { target: { value: string } }) => { setBasics({ ...basics, [k]: e.target.value }); setDiff(null) }
-
-  async function run<T>(fn: () => Promise<T>, done: (v: T) => void) {
-    setBusy(true); setError(null)
-    try { done(await fn()) } catch (e) { setError(e) } finally { setBusy(false) }
+  const check = () => {
+    const errs = validateEmployeeFields(values)
+    if (!basics.name.trim()) errs.name = 'Enter their full name.'
+    if (!/^\S+@\S+\.\S+$/.test(basics.email.trim())) errs.email = 'Enter a work email, like ana@company.com.'
+    if (!basics.title.trim()) errs.title = 'Enter a job title.'
+    if (!isIsoDate(basics.joinDate)) errs.joinDate = 'Enter a start date as YYYY-MM-DD.'
+    setErrors(errs)
+    setStatus(Object.keys(errs).length ? 'Fix the highlighted fields first.' : null)
+    return Object.keys(errs).length === 0
   }
-  const mine = (diffs: AssignmentDiff[]) => diffs.find((d) => d.employeeId === employee().employeeId) ?? null
+  async function run(fn: () => Promise<void>) {
+    if (!check()) return
+    setBusy(true)
+    try { await fn() } catch (e) { setErrors(fieldErrors(e)); setStatus(errorMessage(e)) } finally { setBusy(false) }
+  }
+  const preview = () => run(async () => {
+    const d = await api.preview({ type: 'employee_added', employee: employee() })
+    setDiffs(d)
+    setStatus(`Preview ready: ${d.find((x) => x.employeeId === id)?.gained.length ?? 0} policies will be assigned.`)
+  })
+  const save = () => run(async () => {
+    const r = await api.addEmployee(employee())
+    const n = r.writes.opened.length
+    const msg = n > 0 ? `Saved. ${n} policy ${n === 1 ? 'change' : 'changes'} recorded` : `Saved. Policies will be assigned on ${formatDate(basics.joinDate)}`
+    setDiffs(r.diffs); setSaved(true); setStatus(msg)
+    toast.success(msg, { action: { label: 'View', onClick: () => router.push(`/employees/${id}?date=${basics.joinDate}`) } })
+    router.refresh()
+  })
+  const setBasic = (k: keyof Basics) => (v: string) => { setBasics({ ...basics, [k]: v }); setDiffs(null) }
+  const text = (k: Exclude<keyof Basics, 'joinDate'>, label: string, type = 'text', hint?: string) => (
+    <Field id={k} label={label} hint={hint} error={errors[k]}>
+      <Input id={k} type={type} value={basics[k]} onChange={(e) => setBasic(k)(e.target.value)} autoComplete="off"
+        aria-describedby={describedBy(k, errors[k], hint)} aria-invalid={!!errors[k] || undefined} aria-required />
+    </Field>
+  )
 
   return (
-    <div>
-      <fieldset>
-        <legend>Who</legend>
-        <div className="grid2">
-          <label className="field"><span>Full name</span><input value={basics.name} onChange={setBasic('name')} /></label>
-          <label className="field"><span>Work email</span><input type="email" value={basics.email} onChange={setBasic('email')} /></label>
-          <label className="field"><span>Job title</span><input value={basics.title} onChange={setBasic('title')} /></label>
-          <label className="field"><span>Start date</span><input type="date" value={basics.joinDate} onChange={setBasic('joinDate')} /></label>
-        </div>
-      </fieldset>
-      <EmployeeFields values={values} onChange={(v) => { setValues(v); setDiff(null) }} attributes={attributes} people={people} hideStatus />
-      <ErrorNotice error={error} />
-      {saved && (
-        <div className="notice ok">
-          <strong>Saved.</strong> {saved.writes.opened.length > 0
-            ? `${saved.writes.opened.length} policies assigned.`
-            : `Their policies will be assigned on ${formatDate(basics.joinDate)}.`}{' '}
-          <Link href={`/employees/${saved.change.objectId}?date=${basics.joinDate}`}>View {basics.name}</Link>
-        </div>
-      )}
-      <div className="row" style={{ marginBottom: '1rem' }}>
-        <button className="btn" disabled={!complete || busy} onClick={() => run(() => api.preview({ type: 'employee_added', employee: employee() }), (d) => setDiff(mine(d)))}>
-          Preview policies
-        </button>
-        <button className="btn primary" disabled={!complete || busy || saved !== null} onClick={() =>
-          run(() => api.addEmployee(employee()), (r) => { setSaved(r); setDiff(mine(r.diffs)) })}>
-          Save
-        </button>
-        {!complete && <span className="small faint">Name, email, title, department and start date are needed.</span>}
-      </div>
-      {diff && (
-        <div className="card">
-          <h2>These policies will be assigned on their start date ({formatDate(diff.effectiveFrom)})</h2>
-          <table>
-            <thead><tr><th>Category</th><th>Policy</th><th>How</th><th>Why</th></tr></thead>
-            <tbody>
-              {diff.gained.map((p) => (
-                <tr key={p.policyId}>
-                  <td className="muted">{p.categoryLabel}</td><td><strong>{p.policyName}</strong></td>
-                  <td><ViaBadge via={p.via} /></td><td className="small muted">{p.explanation.summary}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
+      <form className="min-w-0 space-y-4" onSubmit={(e) => { e.preventDefault(); save() }} noValidate>
+        <FormSection title="Who" description="Their name, contact and start date.">
+          {text('name', 'Full name')}
+          {text('email', 'Work email', 'email')}
+          {text('title', 'Job title')}
+          <Field id="joinDate" label="Start date" hint="Type YYYY-MM-DD or use the calendar" error={errors.joinDate}>
+            <DateInput id="joinDate" value={basics.joinDate} onChange={setBasic('joinDate')} describedBy={describedBy('joinDate', errors.joinDate, 'hint')} invalid={!!errors.joinDate} />
+          </Field>
+        </FormSection>
+        <EmployeeFields values={values} onChange={(v) => { setValues(v); setDiffs(null) }} attributes={attributes} people={people} errors={errors} hideStatus />
+        <LiveStatus message={status} errors={Object.values(errors)} />
+        <ActionBar>
+          <Button type="button" variant="ghost" disabled={busy || saved} onClick={preview}>Preview policies</Button>
+          <Button type="submit" disabled={busy || saved}>Add employee</Button>
+        </ActionBar>
+      </form>
+      <PendingChangesCard>
+        {diffs ? (
+          <>
+            <p className="text-caption text-fg-2">These policies will be assigned on their start date, {formatDate(basics.joinDate)}.</p>
+            <DiffList diffs={diffs} focusId={id} names={names} />
+          </>
+        ) : <p className="text-caption text-fg-muted">Fill in the form and choose “Preview policies” to see what {basics.name.trim() || 'they'} will get.</p>}
+      </PendingChangesCard>
     </div>
   )
 }

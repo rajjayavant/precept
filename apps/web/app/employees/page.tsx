@@ -1,8 +1,15 @@
+import { Plus } from 'lucide-react'
+import type { Metadata } from 'next'
 import Link from 'next/link'
-import { DateBar } from '../../components/DateBar'
-import { StatusBadge } from '../../components/Badges'
-import { api } from '../../lib/api'
-import { formatDate, location } from '../../lib/format'
+import { Suspense } from 'react'
+import { EmployeeTable } from '@/components/employees/EmployeeTable'
+import { PageHeader } from '@/components/PageHeader'
+import { AsOfDatePicker } from '@/components/shell/AsOfDatePicker'
+import { Button } from '@/components/ui/button'
+import { api } from '@/lib/api'
+import { formatDate } from '@/lib/format'
+
+export const metadata: Metadata = { title: 'Employees' }
 
 export default async function EmployeesPage({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
   const { today } = await api.health()
@@ -10,32 +17,13 @@ export default async function EmployeesPage({ searchParams }: { searchParams: Pr
   const employees = await api.employees(date)
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>People</h1>
-          <p className="muted" style={{ margin: 0 }}>{employees.length} people on record on {formatDate(date)}</p>
-        </div>
-        <div className="row">
-          <DateBar date={date} today={today} path="/employees" />
-          <Link className="btn primary" href="/employees/new">Add employee</Link>
-        </div>
-      </div>
-      <div className="card table-card">
-        <table>
-          <thead><tr><th>Name</th><th>Title</th><th>Department</th><th>Works in</th><th>Status</th></tr></thead>
-          <tbody>
-            {employees.map((e) => (
-              <tr key={e.employeeId}>
-                <td><Link href={`/employees/${e.employeeId}${date === today ? '' : `?date=${date}`}`}><strong>{e.name}</strong></Link></td>
-                <td>{e.title} <span className="faint small">{e.level}</span></td>
-                <td>{e.department}</td>
-                <td>{location(null, e.workState, e.workCountry)}</td>
-                <td><StatusBadge status={e.status} employed={e.employed} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <PageHeader
+        title="Employees"
+        description={<>Everyone on record on <span className="font-mono text-[13px]">{formatDate(date)}</span>{date === today ? ' (today)' : ''}.</>}
+        actions={<Button asChild><Link href="/employees/new"><Plus aria-hidden />Add employee</Link></Button>}
+      />
+      <Suspense fallback={null}><AsOfDatePicker today={today} id="as-of-page" className="mb-4 flex items-center gap-2 sm:hidden" /></Suspense>
+      <EmployeeTable employees={employees} dateQuery={date === today ? '' : `?date=${date}`} />
     </>
   )
 }

@@ -1,0 +1,35 @@
+'use client'
+import { Suspense, useEffect, useState } from 'react'
+import { SidebarTrigger } from '@/components/ui/sidebar'
+import { cn } from '@/lib/utils'
+import { AsOfDatePicker } from './AsOfDatePicker'
+import { Breadcrumbs } from './Breadcrumbs'
+import { SearchButton } from './SearchButton'
+import { ThemeToggle } from './ThemeToggle'
+
+/** Sticky; turns translucent and blurred once the page scrolls. Height is --topbar-h (scroll-padding-top). */
+export function TopBar({ today, names }: { today: string; names: Record<string, string> }) {
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 4)
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
+  return (
+    <header
+      className={cn(
+        'sticky top-0 z-40 flex h-(--topbar-h) items-center gap-3 border-b px-3 transition-[background-color,border-color] md:px-4 lg:px-6',
+        scrolled ? 'border-border bg-canvas/75 backdrop-blur-[16px]' : 'border-transparent bg-canvas',
+      )}
+    >
+      <SidebarTrigger className="size-8 md:hidden" aria-label="Open navigation" />
+      <div className="min-w-0 flex-1"><Breadcrumbs names={names} /></div>
+      <Suspense fallback={null}>
+        <AsOfDatePicker today={today} className="hidden items-center gap-2 sm:flex" />
+      </Suspense>
+      <SearchButton />
+      <div className="max-md:hidden"><ThemeToggle /></div>
+    </header>
+  )
+}

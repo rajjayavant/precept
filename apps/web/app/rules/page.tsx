@@ -1,39 +1,29 @@
+import { Plus } from 'lucide-react'
+import type { Metadata } from 'next'
 import Link from 'next/link'
-import { RuleRow, RuleTableHead } from '../../components/RuleRow'
-import { api } from '../../lib/api'
+import { GrainBand } from '@/components/brand/GrainBand'
+import { CategorySection } from '@/components/rules/CategorySection'
+import { Button } from '@/components/ui/button'
+import { api } from '@/lib/api'
+
+export const metadata: Metadata = { title: 'Rules' }
 
 export default async function RulesPage() {
   const categories = await api.rules()
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>Rules</h1>
-          <p className="muted" style={{ margin: 0 }}>
-            Who gets which policy. Manual overrides beat every rule; otherwise the lowest priority number wins.
-          </p>
-        </div>
-        <Link className="btn primary" href="/rules/new">New rule</Link>
-      </div>
-      {categories.map((c) => (
-        <section key={c.categoryKey} className="card table-card">
-          <div style={{ padding: '1rem 1.25rem .25rem' }}>
-            <div className="row">
-              <h2 style={{ margin: 0 }}>{c.label}</h2>
-              <span className="badge">{c.limit === 'one' ? 'One per employee' : 'Can have many'}</span>
-              {c.required && <span className="badge">Required</span>}
-            </div>
-            <p className="small muted" style={{ margin: '.3rem 0 .5rem' }}>
-              {c.limit === 'one'
-                ? c.defaultPolicy ? <>If no rule matches: <strong>{c.defaultPolicy.name}</strong></> : 'If no rule matches: nothing'
-                : 'Every matching rule adds its policy; exclusions remove it.'}
+      <GrainBand className="mb-6">
+        <div className="flex flex-wrap items-end justify-between gap-4 rounded-xl border bg-surface-1 p-4 sm:p-6">
+          <div className="min-w-0">
+            <h1 className="text-page-title">Rules</h1>
+            <p className="mt-1 max-w-2xl text-fg-2">
+              Rules decide who gets which policy. Higher in the list wins: manual overrides first, then the lowest priority number.
             </p>
           </div>
-          {c.rules.length === 0 ? <p className="small faint" style={{ padding: '0 1.25rem 1rem', margin: 0 }}>No rules: everyone gets the default.</p> : (
-            <table><RuleTableHead /><tbody>{c.rules.map((r) => <RuleRow key={r.ruleId} rule={r} />)}</tbody></table>
-          )}
-        </section>
-      ))}
+          <Button asChild><Link href="/rules/new"><Plus aria-hidden />New rule</Link></Button>
+        </div>
+      </GrainBand>
+      <div className="space-y-4">{categories.map((c) => <CategorySection key={c.categoryKey} category={c} />)}</div>
     </>
   )
 }

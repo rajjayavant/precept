@@ -1,6 +1,9 @@
-import Link from 'next/link'
-import { api } from '../../../lib/api'
+import type { Metadata } from 'next'
+import { PageHeader } from '@/components/PageHeader'
+import { api } from '@/lib/api'
 import { RuleBuilder } from './builder'
+
+export const metadata: Metadata = { title: 'New rule' }
 
 export default async function NewRulePage() {
   const [{ today }, categories, attributes, operators, groups, people] = await Promise.all([
@@ -8,10 +11,8 @@ export default async function NewRulePage() {
   ])
   return (
     <>
-      <p className="small"><Link href="/rules">← All rules</Link></p>
-      <h1>New rule</h1>
-      <p className="muted">Choose a policy, describe who should get it, and preview the impact before activating.</p>
-      <RuleBuilder today={today} categories={categories} attributes={attributes} operators={operators} groups={groups} people={people} />
+      <PageHeader title="New rule" description="Choose a policy, describe who should get it, and preview the impact before you activate it." />
+      <RuleBuilder today={today} categories={categories} meta={{ attributes, operators, groups, people }} />
     </>
   )
 }

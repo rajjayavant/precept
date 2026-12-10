@@ -1,0 +1,34 @@
+'use client'
+import type { ReactNode } from 'react'
+import { SidebarProvider } from '@/components/ui/sidebar'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { Toaster } from '@/components/ui/sonner'
+import { useMediaQuery } from '@/lib/motion'
+import type { Person } from '@/lib/types'
+import { AppSidebar } from './AppSidebar'
+import { CommandPalette } from './CommandPalette'
+import { PaletteProvider } from './palette-context'
+import { TopBar } from './TopBar'
+
+/** Sidebar: full at >= 1024px, icons from 768px, off-canvas sheet below (shadcn's mobile mode). */
+export function AppShell({ children, today, people }: { children: ReactNode; today: string; people: Person[] }) {
+  const wide = useMediaQuery('(min-width: 1024px)', true)
+  const names = Object.fromEntries(people.map((p) => [p.employeeId, p.name]))
+  return (
+    <TooltipProvider delayDuration={300}>
+      <PaletteProvider>
+        <SidebarProvider open={wide} onOpenChange={() => {}}>
+          <AppSidebar />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <TopBar today={today} names={names} />
+            <main id="content" tabIndex={-1} className="mx-auto w-full max-w-[1240px] flex-1 px-3 pt-4 pb-16 outline-none sm:px-4 md:px-4 lg:px-6">
+              {children}
+            </main>
+          </div>
+          <CommandPalette people={people} />
+        </SidebarProvider>
+      </PaletteProvider>
+      <Toaster position="bottom-right" />
+    </TooltipProvider>
+  )
+}

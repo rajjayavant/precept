@@ -1,12 +1,16 @@
 'use client'
+import { EmptyState } from '@/components/brand/EmptyState'
+import { Button } from '@/components/ui/button'
 
 export default function ErrorPage({ error, reset }: { error: Error; reset: () => void }) {
   return (
-    <div className="card stack">
-      <h1>Something went wrong</h1>
-      <p className="muted">{error.message}</p>
-      <p className="small faint">If the API is not running, start everything with <code>bun run dev</code>.</p>
-      <button className="btn" onClick={reset}>Try again</button>
+    <div className="pt-6">
+      <h1 className="sr-only">Something went wrong</h1>
+      <EmptyState
+        title="Something went wrong"
+        body={`${error.message}. If the API isn't running, start everything with bun run dev.`}
+        action={<Button variant="secondary" onClick={reset}>Try again</Button>}
+      />
     </div>
   )
 }

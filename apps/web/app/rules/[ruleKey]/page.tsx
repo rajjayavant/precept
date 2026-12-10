@@ -1,23 +1,30 @@
-import Link from 'next/link'
-import { RuleRow, RuleTableHead } from '../../../components/RuleRow'
-import { api } from '../../../lib/api'
-import { formatDate } from '../../../lib/format'
+import type { Metadata } from 'next'
+import { PageHeader } from '@/components/PageHeader'
+import { RuleCard } from '@/components/rules/RuleCard'
+import { api } from '@/lib/api'
+import { formatDate } from '@/lib/format'
 
-export default async function RuleVersionsPage({ params }: { params: Promise<{ ruleKey: string }> }) {
-  const { ruleKey } = await params
-  const versions = await api.ruleVersions(ruleKey)
+type Props = { params: Promise<{ ruleKey: string }> }
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const versions = await api.ruleVersions((await params).ruleKey)
+  return { title: versions[0]?.name ?? 'Rule' }
+}
+
+export default async function RuleVersionsPage({ params }: Props) {
+  const versions = await api.ruleVersions((await params).ruleKey)
   const latest = versions[0]
   return (
     <>
-      <p className="small"><Link href="/rules">← All rules</Link></p>
-      <h1>{latest?.name}</h1>
-      <p className="muted">
-        Every version of this rule, newest first. Older versions are kept so past dates still explain with the rule that applied then.
-      </p>
-      <div className="card table-card">
-        <table><RuleTableHead /><tbody>{versions.map((v) => <RuleRow key={v.ruleId} rule={v} showVersion />)}</tbody></table>
-      </div>
-      <p className="small faint">Created by {latest?.createdBy} on {formatDate(latest?.createdAt)}.</p>
+      <PageHeader
+        title={latest?.name ?? 'Rule'}
+        description="Every version of this rule, newest first. Older versions are kept so past dates still explain with the rule that applied then."
+      />
+      <section aria-labelledby="versions-title">
+        <h2 id="versions-title" className="sr-only">Versions</h2>
+        <ul className="space-y-2">{versions.map((v) => <RuleCard key={v.ruleId} rule={v} showVersion />)}</ul>
+      </section>
+      <p className="mt-4 text-caption text-fg-muted">Last saved by {latest?.createdBy} on <span className="font-mono">{formatDate(latest?.createdAt)}</span>.</p>
     </>
   )
 }
