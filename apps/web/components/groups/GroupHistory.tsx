@@ -28,7 +28,7 @@ export function GroupHistory({ detail, records = [], picks = [] }: { detail: Gro
     }),
   ].sort((a, b) => (a.sort < b.sort ? 1 : a.sort > b.sort ? -1 : 0))
   return (
-    <section aria-labelledby="group-history-title" className="rounded-xl border bg-surface-1 p-4 sm:p-5">
+    <section aria-labelledby="group-history-title" className="rounded-xl border bg-surface-1 p-5 lg:p-6">
       <h2 id="group-history-title" className="mb-3 text-section">History</h2>
       <ChangeTimeline items={items.map((i) => ({ ...i, date: formatDate(i.date) }))} />
     </section>

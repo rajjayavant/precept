@@ -28,7 +28,7 @@ export function HistoryTimeline({ history, assignments, recordChanges = {} }: { 
       {items.map((it, i) => {
         const Icon = ICON[it.kind] ?? Circle
         return (
-          <li key={i} className="relative rounded-lg py-2">
+          <li key={i} className="relative rounded-md py-2">
             <Icon aria-hidden className={`absolute top-2.5 -left-[33px] size-4 bg-canvas ${TONE[it.kind]}`} />
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <time dateTime={it.date} className="font-mono text-[13px] text-fg-muted">{it.date}</time>

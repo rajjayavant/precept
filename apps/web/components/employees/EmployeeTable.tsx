@@ -46,7 +46,7 @@ export function EmployeeTable({ employees, dateQuery }: { employees: EmployeeLis
             <caption className="sr-only">Employees</caption>
             <thead>
               <tr className="text-left text-micro text-fg-muted">
-                {['Name', 'Title', 'Level', 'Department', 'Works in', 'Status'].map((h) => <th key={h} scope="col" className="border-b px-4 py-2.5 font-medium">{h}</th>)}
+                {['Name', 'Title', 'Level', 'Department', 'Works in', 'Status'].map((h) => <th key={h} scope="col" className="border-b border-subtle px-4 py-2.5 font-medium">{h}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -66,10 +66,10 @@ export function EmployeeTable({ employees, dateQuery }: { employees: EmployeeLis
               ))}
             </tbody>
           </table>
-          <ul className="space-y-2 md:hidden" aria-label="Employees">
+          <ul className="rounded-xl border bg-surface-1 px-2 py-2 md:hidden [&>li+li]:border-t [&>li+li]:border-subtle" aria-label="Employees">
             {rows.map((e) => (
               <li key={e.employeeId}>
-                <Link href={href(e.employeeId)} className="flex items-start gap-3 rounded-xl border bg-surface-1 p-3 transition-colors duration-[120ms] hover:bg-surface-2">
+                <Link href={href(e.employeeId)} className="flex items-start gap-3 rounded-md px-3 py-3 transition-colors duration-[120ms] hover:bg-surface-2">
                   <Avatar name={e.name} />
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center justify-between gap-2">

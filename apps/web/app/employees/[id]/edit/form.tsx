@@ -107,7 +107,7 @@ export function EditForm({ record, today, attributes, people, policyNames }: Pro
       </form>
       <PendingChangesCard ready={diffs !== null}>
         <FieldChanges changes={edited} names={names} />
-        <div className="border-t pt-4">
+        <div className="border-t border-subtle pt-4">
           <p className="mb-2 text-micro text-fg-muted">Effect on policies</p>
           {diffs ? <DiffList diffs={diffs} focusId={record.employeeId} names={names} /> : <p className="text-caption text-fg-muted">Choose “Preview changes” to see which policies switch, start or stop.</p>}
         </div>

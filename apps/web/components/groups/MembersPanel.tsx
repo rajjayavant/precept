@@ -41,18 +41,18 @@ export function MembersPanel({ groupId, groupName, members, picksOnDate, people,
         <Input id="member-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search members" className="h-9 pl-9" />
       </div>
       {rows.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-4 text-caption text-fg-muted">{needle ? 'No members match.' : 'No one is in this group on this date.'}</p>
+        <p className="rounded-xl border bg-surface-1 p-5 lg:p-6 text-caption text-fg-muted">{needle ? 'No members match.' : 'No one is in this group on this date.'}</p>
       ) : (
         <div className="overflow-hidden rounded-xl border bg-surface-1">
           <table className="w-full text-left">
-            <thead className="border-b text-micro text-fg-muted max-sm:sr-only">
+            <thead className="border-b border-subtle text-micro text-fg-muted max-sm:sr-only">
               <tr><th scope="col" className="px-4 py-2 font-medium">Name</th><th scope="col" className="px-4 py-2 font-medium">How they&apos;re in</th><th scope="col" className="px-4 py-2 text-right font-medium"><span className="sr-only">Actions</span></th></tr>
             </thead>
             <tbody>
               {rows.map((m) => {
                 const pick = pickFor(m.employeeId)
                 return (
-                  <tr key={m.employeeId} className="border-b last:border-0 max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:px-3 max-sm:py-2">
+                  <tr key={m.employeeId} className="border-b border-subtle last:border-0 max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:px-3 max-sm:py-2">
                     <td className="px-4 py-2.5 max-sm:w-full max-sm:p-0">
                       <Link href={`/employees/${m.employeeId}`} className="inline-flex items-center gap-2.5 font-medium text-fg hover:underline"><Avatar name={m.name} />{m.name}</Link>
                     </td>
@@ -69,10 +69,10 @@ export function MembersPanel({ groupId, groupName, members, picksOnDate, people,
         </div>
       )}
       {excluded.length > 0 && (
-        <div className="rounded-xl border bg-surface-1 p-4">
+        <div className="rounded-xl border bg-surface-1 p-5 lg:p-6">
           <h3 className="flex items-center gap-2 text-micro text-fg-muted"><UserX aria-hidden className="size-3.5" />Excluded by hand</h3>
           <p className="mt-1 text-caption text-fg-2">Kept out of the group even if they match its conditions.</p>
-          <ul className="mt-2 divide-y">
+          <ul className="mt-2 divide-y divide-subtle">
             {excluded.map((p) => (
               <li key={p.employeeId} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <Link href={`/employees/${p.employeeId}`} className="inline-flex items-center gap-2.5 text-fg hover:underline"><Avatar name={p.name} />{p.name}</Link>

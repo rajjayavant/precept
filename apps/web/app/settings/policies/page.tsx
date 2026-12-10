@@ -14,7 +14,7 @@ export default async function PolicySettingsPage() {
   return (
     <>
       <GrainBand className="mb-6">
-        <div className="flex flex-wrap items-end justify-between gap-4 rounded-xl border bg-surface-1 p-4 sm:p-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <h1 className="text-page-title">Policies and setup</h1>
             <p className="mt-1 max-w-2xl text-fg-2">The policies your company offers, each category&apos;s default, and what still needs setting up.</p>

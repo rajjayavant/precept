@@ -32,6 +32,13 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--border-radius": "var(--radius)",
         } as React.CSSProperties
       }
+      toastOptions={{
+        classNames: {
+          // Toast actions follow the button system: pills, primary filled white, secondary surface-2.
+          actionButton: "rounded-full! bg-primary! px-3! text-primary-foreground! font-medium!",
+          cancelButton: "rounded-full! bg-surface-2! px-3! text-fg! font-medium!",
+        },
+      }}
       {...props}
     />
   )

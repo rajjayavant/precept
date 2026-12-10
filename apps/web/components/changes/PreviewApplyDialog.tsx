@@ -61,7 +61,7 @@ export function PreviewApplyDialog(p: Props) {
     <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setDiffs(null); setStatus(null) } }}>
       <DialogTrigger asChild>{p.trigger}</DialogTrigger>
       <DialogContent className="max-h-[90vh] gap-0 overflow-hidden p-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-full max-sm:rounded-none sm:max-w-xl">
-        <DialogHeader className="border-b p-5">
+        <DialogHeader className="border-b border-subtle p-5">
           <DialogTitle className="text-section">{p.title}</DialogTitle>
           <DialogDescription>{p.description}</DialogDescription>
         </DialogHeader>
@@ -69,19 +69,19 @@ export function PreviewApplyDialog(p: Props) {
           <div className="space-y-4 p-5">
             {p.children}
             {p.warning && (
-              <p className="flex items-start gap-2 rounded-lg border border-warn/40 bg-warn/10 p-3 text-caption text-fg">
+              <p className="flex items-start gap-2 rounded-md bg-warn/12 p-3 text-caption text-fg">
                 <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-warn" />{p.warning}
               </p>
             )}
             <LiveStatus message={status?.message} errors={status?.errors} />
             {current && (
-              <section aria-label="Preview" className="rounded-lg border bg-canvas p-4">
+              <section aria-label="Preview" className="rounded-md bg-surface-2 p-4">
                 <DiffList diffs={current} names={p.names} headingLevel={4} />
               </section>
             )}
           </div>
         </ScrollArea>
-        <DialogFooter className="border-t p-4">
+        <DialogFooter className="border-t border-subtle p-4">
           <Button type="button" variant="ghost" disabled={busy} onClick={preview}>Preview impact</Button>
           <TourGuard><Button type="button" variant={p.destructive ? 'destructive' : 'default'} disabled={busy || !current} onClick={apply}
             aria-describedby={current ? undefined : 'apply-needs-preview'}>

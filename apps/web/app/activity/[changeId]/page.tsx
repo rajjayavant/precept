@@ -13,7 +13,7 @@ type Props = { params: Promise<{ changeId: string }> }
 
 export const metadata: Metadata = { title: 'Change details · Activity' }
 
-const card = 'rounded-xl border bg-surface-1 p-4 sm:p-5'
+const card = 'rounded-xl border bg-surface-1 p-5 lg:p-6'
 
 export default async function ChangePage({ params }: Props) {
   const { entry, cause, effects } = await api.change((await params).changeId)
@@ -51,7 +51,7 @@ export default async function ChangePage({ params }: Props) {
         <details className={card}>
           <summary className="cursor-pointer font-medium text-fg-2">Show raw record</summary>
           <p className="mt-2 text-caption text-fg-muted">The stored log entry, for engineers.</p>
-          <pre className="mt-2 max-h-96 overflow-auto rounded-lg border bg-canvas p-3 font-mono text-[13px] whitespace-pre-wrap break-all text-fg-2">
+          <pre className="mt-2 max-h-96 overflow-auto rounded-md bg-surface-2 p-3 font-mono text-[13px] whitespace-pre-wrap break-all text-fg-2">
             {JSON.stringify({ changeId: entry.changeId, at: entry.at, actorId: entry.actorId, objectType: entry.objectType, objectId: entry.objectId, action: entry.action, causedBy: entry.causedBy, note: entry.note, before: entry.before, after: entry.after }, null, 2)}
           </pre>
         </details>

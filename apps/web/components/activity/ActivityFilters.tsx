@@ -28,7 +28,7 @@ export function ActivityFilters({ value, people, actors }: Props) {
   }
   const active = Object.entries(value).some(([k, v]) => k !== 'cursor' && v)
   return (
-    <form className="rounded-xl border bg-surface-1 p-4" aria-label="Filter activity" onSubmit={(e) => { e.preventDefault(); apply(f) }}>
+    <form aria-label="Filter activity" onSubmit={(e) => { e.preventDefault(); apply(f) }}>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Field id="f-type" label="What changed">
           <SelectField id="f-type" value={f.objectType ?? ALL} onChange={(v) => set({ objectType: v === ALL ? undefined : (v as ActivityFilter['objectType']), objectId: undefined })}

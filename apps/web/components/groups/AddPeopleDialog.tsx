@@ -40,8 +40,8 @@ export function AddPeopleDialog({ groupId, groupName, people, today, names }: Pr
       <div className="flex flex-col gap-1.5">
         <span id="pick-mode-label" className="text-caption font-medium text-fg-2">They should be</span>
         <ToggleGroup type="single" variant="outline" value={mode} onValueChange={(v) => v && setMode(v === 'exclude' ? 'exclude' : 'include')} aria-labelledby="pick-mode-label" className="justify-start">
-          <ToggleGroupItem value="include" className="h-8 px-3 data-[state=on]:border-blue data-[state=on]:bg-blue/12 data-[state=on]:text-fg">In the group</ToggleGroupItem>
-          <ToggleGroupItem value="exclude" className="h-8 px-3 data-[state=on]:border-blue data-[state=on]:bg-blue/12 data-[state=on]:text-fg">Kept out of the group</ToggleGroupItem>
+          <ToggleGroupItem value="include" className="h-8 px-3">In the group</ToggleGroupItem>
+          <ToggleGroupItem value="exclude" className="h-8 px-3">Kept out of the group</ToggleGroupItem>
         </ToggleGroup>
       </div>
       <Field id="pick-from" label="From">

@@ -9,7 +9,7 @@ export function ChangeTimeline({ items, empty = 'Nothing has changed yet.' }: { 
   return (
     <ol className="relative space-y-1 border-l pl-5">
       {items.map((i) => (
-        <li key={i.key} className="relative rounded-lg py-2">
+        <li key={i.key} className="relative rounded-md py-2">
           <CircleDot aria-hidden className="absolute top-3 -left-[27px] size-3.5 bg-canvas text-blue" />
           <p className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
             <span className="font-mono text-caption text-fg-muted">{i.date}</span>

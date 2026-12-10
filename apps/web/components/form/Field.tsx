@@ -26,7 +26,7 @@ export function Field({ id, label, hint, error, children, className }: { id: str
 /** A titled group of fields. */
 export function FormSection({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
-    <section className="rounded-xl border bg-surface-1 p-4 sm:p-5">
+    <section className="rounded-xl border bg-surface-1 p-5 lg:p-6">
       <h2 className="text-section">{title}</h2>
       {description && <p className="mt-0.5 text-caption text-fg-muted">{description}</p>}
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">{children}</div>

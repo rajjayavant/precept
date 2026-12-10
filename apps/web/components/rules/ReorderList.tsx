@@ -21,9 +21,9 @@ export function ReorderList({ rules, onMove }: Props) {
     focusLater(`move-${edge ? (button === 'up' ? 'down' : 'up') : button}-${key}`)
   }
   return (
-    <ol className="space-y-2" aria-label="New order, highest priority first">
+    <ol className="-mx-3 divide-y divide-subtle" aria-label="New order, highest priority first">
       {rules.map((r, i) => (
-        <li key={r.ruleKey} ref={flip(r.ruleKey)} className="relative flex items-center gap-3 rounded-xl border border-blue/40 bg-surface-2 p-3"
+        <li key={r.ruleKey} ref={flip(r.ruleKey)} className="relative flex items-center gap-3 rounded-md px-3 py-2.5"
           onKeyDown={(e) => {
             if (!e.altKey) return
             if (e.key === 'ArrowUp') { e.preventDefault(); move(i, i - 1, 'up') }

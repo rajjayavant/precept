@@ -116,7 +116,7 @@ export function RuleBuilder({ today, categories, meta, rules, initialCategory, e
       }} />
       <LiveStatus message={status} errors={Object.values(errors)} />
       {diffs && (
-        <section aria-labelledby="impact-title" className="rounded-xl border bg-surface-1 p-4 sm:p-5">
+        <section aria-labelledby="impact-title" className="rounded-xl border bg-surface-1 p-5 lg:p-6">
           <h2 id="impact-title" className="mb-3 text-section">Who would be affected</h2>
           <DiffList diffs={diffs} names={names} />
         </section>

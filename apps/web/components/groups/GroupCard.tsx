@@ -7,7 +7,7 @@ import type { GroupView } from '@/lib/types'
 /** One group in the list: the whole card is a link. */
 export function GroupCard({ group, dateQuery }: { group: GroupView; dateQuery: string }) {
   return (
-    <li className="group/card relative rounded-xl border bg-surface-1 p-4 transition-colors duration-[120ms] hover:bg-surface-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-blue">
+    <li className="group/card relative rounded-xl border bg-surface-1 p-5 lg:p-6 transition-colors duration-[120ms] hover:bg-surface-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-blue">
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-[16px] leading-6 font-medium">
           <Link href={`/groups/${group.groupId}${dateQuery}`} className="text-fg outline-none! after:absolute after:inset-0 after:rounded-xl">{group.name}</Link>

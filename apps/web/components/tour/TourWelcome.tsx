@@ -27,7 +27,7 @@ export function TourWelcome({ open }: { open: boolean }) {
         </DialogHeader>
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {CONCEPTS.map(({ icon: Icon, title, body }) => (
-            <li key={title} className="rounded-xl border bg-surface-2 p-3">
+            <li key={title} className="rounded-lg bg-surface-2 p-3">
               <Icon aria-hidden className="size-4 text-blue" />
               <p className="mt-2 font-medium text-fg">{title}</p>
               <p className="mt-0.5 text-caption text-fg-2">{body}</p>

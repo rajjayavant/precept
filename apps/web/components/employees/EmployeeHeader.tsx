@@ -7,11 +7,11 @@ import { Button } from '@/components/ui/button'
 import { formatDate, label, location } from '@/lib/format'
 import { Avatar } from './Avatar'
 
-/** Grain band behind a solid title block: name, role line, manager, status, as-of date. */
+/** Header card (grain on top, solid title block below): name, role line, manager, status, as-of date. */
 export function EmployeeHeader({ record, result, date, today }: { record: Employee; result: ResolveResult; date: string; today: string }) {
   return (
     <GrainBand className="mb-6">
-      <div className="rounded-xl border bg-surface-1 p-4 sm:p-6">
+      <div>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 items-start gap-3">
             <Avatar name={record.name} />
@@ -27,7 +27,7 @@ export function EmployeeHeader({ record, result, date, today }: { record: Employ
           </div>
           <Button asChild variant="secondary" size="sm"><Link href={`/employees/${record.employeeId}/edit`}><Pencil aria-hidden />Edit details</Link></Button>
         </div>
-        <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 border-t pt-4 text-caption sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 border-t border-subtle pt-4 text-caption sm:grid-cols-2 lg:grid-cols-4">
           <div><dt className="text-micro text-fg-muted">Manager</dt>
             <dd className="mt-0.5">{result.manager ? <Link className="text-blue hover:underline" href={`/employees/${result.manager.employeeId}`}>{result.manager.name}</Link> : <span className="text-fg-2">No manager</span>}</dd></div>
           <div><dt className="text-micro text-fg-muted">Employment</dt><dd className="mt-0.5 text-fg-2">{label(record.employmentType)}, {label(record.payType)}, {label(record.workArrangement)}</dd></div>

@@ -15,14 +15,18 @@ export function GrainLayer({ shape, className }: { shape?: 'wave' | 'blob' | 'co
   )
 }
 
-/** A rounded band (about 160px) behind a page's solid title block. */
+/**
+ * A page header card: the grain lives inside the card's top (clipped by its 16px corners), and the
+ * title block sits below it on solid surface-1, so text never touches the gradient. Same width as the
+ * content under it.
+ */
 export function GrainBand({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn('relative', className)}>
-      <div className="relative h-40 overflow-hidden rounded-xl border">
+    <div className={cn('overflow-hidden rounded-xl border bg-surface-1', className)}>
+      <div className="relative h-20 sm:h-24">
         <GrainLayer />
       </div>
-      <div className="relative -mt-20 px-3 sm:px-6">{children}</div>
+      <div className="p-5 lg:p-6">{children}</div>
     </div>
   )
 }

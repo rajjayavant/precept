@@ -20,14 +20,14 @@ export function SetupChecklist({ status }: { status: SetupStatus }) {
   }
   const done = status.checks.filter((c) => c.ok).length
   return (
-    <section aria-labelledby="setup-title" className="rounded-xl border bg-surface-1 p-4 sm:p-5">
+    <section aria-labelledby="setup-title" className="rounded-xl border bg-surface-1 p-5 lg:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="setup-title" className="text-section">Setup checklist</h2>
         <p className="text-caption text-fg-muted">{done} of {status.checks.length} done</p>
       </div>
-      <ul className="mt-3 space-y-2">
+      <ul className="mt-3 divide-y divide-subtle">
         {status.checks.map((c) => (
-          <li key={c.key} className="flex gap-3 rounded-lg border bg-canvas p-3">
+          <li key={c.key} className="flex gap-3 py-3">
             {c.ok ? <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-success" /> : <CircleX aria-hidden className="mt-0.5 size-5 shrink-0 text-danger" />}
             <div className="min-w-0">
               <p className="text-fg"><span className="sr-only">{c.ok ? 'Done: ' : 'Needs attention: '}</span>{c.title}</p>
@@ -37,7 +37,7 @@ export function SetupChecklist({ status }: { status: SetupStatus }) {
         ))}
       </ul>
       {status.peopleMissingPolicies.length > 0 && (
-        <details id="missing-people" className="mt-3 rounded-lg border bg-canvas p-3">
+        <details id="missing-people" className="mt-3 rounded-md bg-surface-2 p-3">
           <summary className="cursor-pointer text-caption font-medium text-fg-2">People missing a required policy ({status.peopleMissingPolicies.length})</summary>
           <ul className="mt-2 space-y-1 text-caption">
             {status.peopleMissingPolicies.map((p) => (

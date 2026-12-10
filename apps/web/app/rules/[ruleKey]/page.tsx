@@ -53,7 +53,7 @@ export default async function RulePage({ params }: Props) {
           </span>
         }
       />
-      <section aria-labelledby="versions-title">
+      <section aria-labelledby="versions-title" className="rounded-xl border bg-surface-1 p-5 lg:p-6">
         <h2 id="versions-title" className="mb-3 text-section">Versions</h2>
         <p className="mb-4 max-w-2xl text-caption text-fg-muted">Older versions are kept, so past dates are still explained with the version that applied then.</p>
         <VersionTimeline versions={versions} changes={changesBy(log.entries, 'version')} />

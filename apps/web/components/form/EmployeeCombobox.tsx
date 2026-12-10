@@ -36,7 +36,7 @@ export function EmployeeCombobox({ id, people, value, onChange, multiple, noneLa
         <PopoverTrigger asChild>
           <Button id={id} type="button" variant="secondary" role="combobox" aria-expanded={open} aria-describedby={describedBy} aria-invalid={invalid || undefined}
             aria-labelledby={labelledBy ? `${labelledBy} ${id}-value` : undefined}
-            className="h-9 w-full justify-between px-3 font-normal">
+            className="h-9 w-full justify-between rounded-md border border-control bg-surface-2 px-3 text-[14px] font-normal hover:bg-surface-3 aria-invalid:border-danger">
             <span id={`${id}-value`} className={value.length === 0 ? 'truncate text-placeholder' : 'truncate'}>{summary}</span>
             <ChevronsUpDown aria-hidden className="text-fg-muted" />
           </Button>
@@ -72,7 +72,7 @@ export function EmployeeCombobox({ id, people, value, onChange, multiple, noneLa
       {multiple && value.length > 0 && (
         <ul className="flex flex-wrap gap-1.5" aria-label="Selected people">
           {value.map((pid) => (
-            <li key={pid} className="inline-flex items-center gap-1 rounded-full border border-control/60 bg-surface-2 py-0.5 pr-0.5 pl-3 text-caption">
+            <li key={pid} className="inline-flex items-center gap-1 rounded-sm bg-surface-2 py-0.5 pr-0.5 pl-2 text-caption">
               {name(pid)}
               <Button type="button" variant="ghost" size="icon-xs" className="rounded-full" aria-label={`Remove ${name(pid)}`} onClick={() => toggle(pid)}>
                 <X aria-hidden />

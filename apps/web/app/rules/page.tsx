@@ -19,7 +19,7 @@ export default async function RulesPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <GrainBand className="mb-6">
-        <div className="flex flex-wrap items-end justify-between gap-4 rounded-xl border bg-surface-1 p-4 sm:p-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-page-title">Rules</h1>

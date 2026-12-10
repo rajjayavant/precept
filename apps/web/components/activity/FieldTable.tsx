@@ -9,7 +9,7 @@ export function FieldTable({ fields }: { fields: FieldChangeView[] }) {
       <table className="hidden w-full text-left md:table">
         <caption className="sr-only">Changed fields, before and after</caption>
         <thead>
-          <tr className="border-b text-micro text-fg-muted">
+          <tr className="border-b border-subtle text-micro text-fg-muted">
             <th scope="col" className="w-1/4 py-2 pr-4 font-medium">Field</th>
             <th scope="col" className="py-2 pr-4 font-medium">Before</th>
             <th scope="col" className="py-2 font-medium">After</th>
@@ -17,7 +17,7 @@ export function FieldTable({ fields }: { fields: FieldChangeView[] }) {
         </thead>
         <tbody>
           {fields.map((f) => (
-            <tr key={f.label} className="border-b last:border-0 align-top">
+            <tr key={f.label} className="border-b border-subtle last:border-0 align-top">
               <th scope="row" className="py-2 pr-4 font-medium text-fg-2">{f.label}</th>
               <td className="py-2 pr-4 break-words text-fg-muted">{f.before}</td>
               <td className="py-2 break-words text-fg">{f.after}</td>
@@ -25,9 +25,9 @@ export function FieldTable({ fields }: { fields: FieldChangeView[] }) {
           ))}
         </tbody>
       </table>
-      <dl className="space-y-3 md:hidden">
+      <dl className="divide-y divide-subtle md:hidden">
         {fields.map((f) => (
-          <div key={f.label} className="rounded-lg border bg-canvas p-3">
+          <div key={f.label} className="py-3">
             <dt className="text-micro text-fg-muted">{f.label}</dt>
             <dd className="mt-1 flex flex-wrap items-center gap-x-2 break-words">
               <span className="text-fg-muted"><span className="sr-only">Before: </span>{f.before}</span>

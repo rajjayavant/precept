@@ -25,7 +25,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <GrainBand className="mb-6">
-        <div className="rounded-xl border bg-surface-1 p-4 sm:p-6">
+        <div>
           <h1 className="text-page-title">Activity</h1>
           <p className="mt-1 max-w-2xl text-fg-2">Every change, who made it, and which policies it moved. Newest first.</p>
         </div>

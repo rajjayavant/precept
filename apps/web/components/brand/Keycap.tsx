@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
-/** A keyboard key: mono, surface-2, control border, a faint inner highlight along the bottom. */
+/** A keyboard key: mono, surface-2, a 1px border and a 1px inset highlight along the bottom. The only small element with a border. */
 export function Keycap({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <kbd
       className={cn(
-        'inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] border border-control bg-surface-2 px-1.5',
-        'font-mono text-[12px] leading-none font-medium text-fg-2 shadow-[inset_0_-1px_0_var(--border)]',
+        'inline-flex h-5 min-w-5 items-center justify-center rounded-sm border bg-surface-2 px-1.5',
+        'font-mono text-[12px] leading-none font-medium text-fg-2 shadow-[inset_0_-1px_0_var(--border-subtle)]',
         className,
       )}
     >

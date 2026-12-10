@@ -1,6 +1,5 @@
 import { Plus } from 'lucide-react'
 import Link from 'next/link'
-import { EmptyState } from '@/components/brand/EmptyState'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { RuleCategoryView } from '@/lib/types'
@@ -15,7 +14,7 @@ export function CategorySection({ category, today, names }: { category: RuleCate
   const headingId = `cat-${category.categoryKey.replace(/\W/g, '-')}`
   const newRuleHref = `/rules/new?category=${encodeURIComponent(category.categoryKey)}`
   return (
-    <section aria-labelledby={headingId} className="rounded-xl border bg-canvas p-3 sm:p-4">
+    <section aria-labelledby={headingId} className="rounded-xl border bg-surface-1 p-5 lg:p-6">
       <div className="flex flex-wrap items-center gap-2" data-tour={TOUR_TARGETS.rulesCategory}>
         <h2 id={headingId} className="text-section">{category.label}</h2>
         <Badge variant="outline">{category.limit === 'one' ? 'One per employee' : 'Can have many'}</Badge>
@@ -30,12 +29,12 @@ export function CategorySection({ category, today, names }: { category: RuleCate
           : 'Every matching rule adds its policy. Exclusions take it away.'}
       </p>
       {category.rules.length === 0 ? (
-        <div className="mt-3">
-          <EmptyState title="No rules yet" body={category.defaultPolicy ? `Everyone gets ${category.defaultPolicy.name}.` : 'No one gets a policy here yet.'}
-            action={<Button asChild variant="secondary" size="sm"><Link href={newRuleHref}>Add a rule</Link></Button>} />
+        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-md bg-surface-2 px-4 py-3">
+          <p className="mr-auto text-caption text-fg-2"><span className="font-medium text-fg">No rules yet.</span> {category.defaultPolicy ? `Everyone gets ${category.defaultPolicy.name}.` : 'No one gets a policy here yet.'}</p>
+          <Button asChild variant="secondary" size="sm"><Link href={newRuleHref}>Add a rule</Link></Button>
         </div>
       ) : (
-        <div className="mt-3 space-y-3">
+        <div className="mt-4 space-y-4">
           {overrides.length > 0 && <TierList title="Overrides" tone="text-red" rules={overrides} isOverride {...tier} />}
           {rules.length > 0 && <TierList title="Rules" tone="text-fg-muted" rules={rules} isOverride={false} {...tier} />}
         </div>

@@ -45,11 +45,11 @@ export function SettingsEditor({ rows, onChange, idPrefix }: { rows: SettingRow[
       <legend className="mb-1 text-caption font-medium text-fg-2">Settings</legend>
       <p className="text-caption text-fg-muted">What the policy actually grants, e.g. days per year or provider. Rules never read these.</p>
       {rows.length === 0 && <p className="text-caption text-fg-muted">No settings yet.</p>}
-      <ol className="space-y-2">
+      <ol className="divide-y divide-subtle">
         {rows.map((r, i) => {
           const id = `${idPrefix}-${r.id}`
           return (
-            <li key={r.id} className="grid grid-cols-1 items-end gap-2 rounded-lg border bg-canvas p-2 sm:grid-cols-[1fr_8rem_1fr_auto]">
+            <li key={r.id} className="grid grid-cols-1 items-end gap-2 py-3 sm:grid-cols-[1fr_8rem_1fr_auto]">
               <div className="flex flex-col gap-1">
                 <label htmlFor={`${id}-key`} className="text-caption text-fg-2">Setting {i + 1}: name</label>
                 <Input id={`${id}-key`} value={r.key} placeholder="daysPerYear" onChange={(e) => set(r.id, { key: e.target.value })} />

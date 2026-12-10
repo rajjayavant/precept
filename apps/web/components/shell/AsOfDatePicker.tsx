@@ -21,7 +21,7 @@ export function AsOfDatePicker({ today, id = 'as-of', className }: { today: stri
   return (
     <div className={className ?? 'flex items-center gap-2'}>
       <label htmlFor={id} className="shrink-0 text-caption text-fg-muted">As of</label>
-      <DateInput id={id} value={date} onChange={go} className="w-[11.5rem]" calendarLabel="Choose the as-of date" />
+      <DateInput id={id} value={date} onChange={go} className="w-[11.5rem]" calendarLabel="Open calendar for the as-of date" />
       {date !== today && (
         <button type="button" onClick={() => go(today)} className="hidden min-h-6 text-caption text-blue hover:underline lg:block">
           Today

@@ -24,8 +24,11 @@ interface Props {
   calendarLabel?: string
 }
 
-/** Type YYYY-MM-DD or pick from the calendar. Calls onChange only with valid dates (or '' if optional). */
-export function DateInput({ id, value, onChange, optional, invalid, describedBy, className, calendarLabel = 'Choose date from calendar' }: Props) {
+/**
+ * One box: type YYYY-MM-DD, or open the calendar from the icon button inside the field's right edge.
+ * Calls onChange only with valid dates (or '' if optional).
+ */
+export function DateInput({ id, value, onChange, optional, invalid, describedBy, className, calendarLabel = 'Open calendar' }: Props) {
   const [text, setText] = useState(value)
   const [open, setOpen] = useState(false)
   useEffect(() => setText(value), [value])
@@ -36,7 +39,7 @@ export function DateInput({ id, value, onChange, optional, invalid, describedBy,
     if (isIsoDate(next) || (optional && next === '')) onChange(next)
   }
   return (
-    <div className={cn('flex items-center gap-1', className)}>
+    <div className={cn('relative', className)}>
       <Input
         id={id}
         value={text}
@@ -45,13 +48,14 @@ export function DateInput({ id, value, onChange, optional, invalid, describedBy,
         autoComplete="off"
         aria-invalid={invalid || bad || undefined}
         aria-describedby={describedBy}
-        className="font-mono text-[13px] tabular-nums"
+        className="pr-10 font-mono text-[13px] tabular-nums"
         onChange={(e) => edit(e.target.value)}
         onBlur={() => { if (bad) setText(value) }}
       />
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button type="button" variant="secondary" size="icon" aria-label={calendarLabel}>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={calendarLabel}
+            className="absolute top-1/2 right-1 size-7 -translate-y-1/2 text-fg-muted hover:text-fg">
             <CalendarDays aria-hidden />
           </Button>
         </PopoverTrigger>

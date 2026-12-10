@@ -21,8 +21,8 @@ export function ValueInput({ id, attr, op, value, onChange, people, label }: Pro
   }
   if (attr?.options && list) {
     return (
-      <ToggleGroup id={id} type="multiple" variant="outline" size="sm" value={values} onValueChange={(v) => onChange(v.join(','))} aria-label={label} className="flex flex-wrap justify-start gap-1">
-        {attr.options.map((o) => <ToggleGroupItem key={o} value={o} className="h-8 min-w-8 rounded-md! border px-2 font-mono text-[12px] data-[state=on]:border-blue data-[state=on]:bg-blue/12 data-[state=on]:text-fg">{o}</ToggleGroupItem>)}
+      <ToggleGroup id={id} type="multiple" variant="outline" size="sm" value={values} onValueChange={(v) => onChange(v.join(','))} aria-label={label} className="flex flex-wrap justify-start gap-1 bg-transparent! p-0!">
+        {attr.options.map((o) => <ToggleGroupItem key={o} value={o} className="h-8 min-w-8 rounded-sm! bg-surface-2 px-2 font-mono text-[12px]">{o}</ToggleGroupItem>)}
       </ToggleGroup>
     )
   }

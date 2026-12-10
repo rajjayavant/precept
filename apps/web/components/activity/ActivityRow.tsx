@@ -7,11 +7,11 @@ import type { ActivityItem } from '@/lib/types'
 /** One feed item: who, what (a sentence), when, and how many policy changes it caused. */
 export function ActivityRow({ item }: { item: ActivityItem }) {
   return (
-    <li className="group relative flex gap-3 rounded-xl border bg-surface-1 p-3 transition-colors duration-120 hover:bg-surface-2 sm:p-4">
+    <li className="group relative flex gap-3 rounded-md px-3 py-3 transition-colors duration-120 hover:bg-surface-2 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-blue">
       <Avatar name={item.actorName.replace(/\s*\(.*\)$/, '')} />
       <div className="min-w-0 flex-1">
         <p className="text-fg">
-          <Link href={`/activity/${item.changeId}`} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none">
+          <Link href={`/activity/${item.changeId}`} className="after:absolute after:inset-0 after:rounded-md focus-visible:outline-none! focus-visible:shadow-none!">
             {item.sentence}
           </Link>
         </p>

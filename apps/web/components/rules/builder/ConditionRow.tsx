@@ -48,5 +48,5 @@ export function ConditionRow({ row, index, meta, onChange, onRemove }: Props) {
       </div>
     )
   }
-  return <li className="flex items-start gap-2 rounded-lg border bg-surface-2 p-3">{body}{remove}</li>
+  return <li className="flex items-start gap-2 py-3">{body}{remove}</li>
 }

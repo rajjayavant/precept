@@ -14,7 +14,7 @@ export function GroupChips({ groups }: { groups: ResolveResult['groups'] }) {
           <li key={g.groupId}>
             <Tooltip>
               <TooltipTrigger asChild>
-                <span tabIndex={0} aria-label={`${g.name}, ${how}`} className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-control/60 bg-surface-2 px-3 text-caption">
+                <span tabIndex={0} aria-label={`${g.name}, ${how}`} className="inline-flex min-h-7 items-center gap-1.5 rounded-sm bg-surface-2 px-3 text-caption">
                   <span className="text-fg">{g.name}</span>
                   <span aria-hidden className="text-fg-muted">· {how}</span>
                 </span>

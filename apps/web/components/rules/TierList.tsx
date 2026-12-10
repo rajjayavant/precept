@@ -56,13 +56,13 @@ export function TierList({ title, tone, rules, categoryKey, categoryLabel, isOve
           </Button>
         )}
       </div>
-      {!order ? <ul className="space-y-2">{rules.map((r) => <RuleCard key={r.ruleId} rule={r} />)}</ul> : (
+      {!order ? <ul className="-mx-3 divide-y divide-subtle">{rules.map((r) => <RuleCard key={r.ruleId} rule={r} />)}</ul> : (
         <div className="space-y-3">
           <ReorderList rules={order} onMove={move} />
           {rules.length > live.length && <p className="text-caption text-fg-muted">Drafts and rules that haven&apos;t started keep their priority.</p>}
           <LiveStatus message={status?.message} errors={status?.errors.filter((e) => e !== status.message)} />
-          {diffs && <section aria-label="Preview of the new order" className="rounded-xl border bg-surface-1 p-4"><DiffList diffs={diffs} names={names} headingLevel={4} /></section>}
-          <div className="sticky bottom-0 z-20 flex flex-wrap items-end gap-2 rounded-xl border bg-canvas/80 p-3 backdrop-blur-[16px]">
+          {diffs && <section aria-label="Preview of the new order" className="rounded-md bg-surface-2 p-4"><DiffList diffs={diffs} names={names} headingLevel={4} /></section>}
+          <div className="sticky bottom-0 z-20 -mx-5 flex flex-wrap items-end gap-2 border-t border-subtle bg-surface-1/90 px-5 py-3 backdrop-blur-[16px] lg:-mx-6 lg:px-6">
             <div className="mr-auto flex flex-col gap-1">
               <label htmlFor={`${id}-from`} className="text-caption font-medium text-fg-2">Priority changes from</label>
               <DateInput id={`${id}-from`} value={from} onChange={(v) => { setFrom(v); setDiffs(null) }} className="w-[12.5rem]" />

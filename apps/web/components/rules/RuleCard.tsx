@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { formatDate } from '@/lib/format'
 import type { RuleView } from '@/lib/types'
 
-/** One rule as a row card: priority keycap, name → policy, condition chips, dates, status, match count. */
+/** One rule as a borderless row (rows are divided inside the category card): priority keycap, name → policy, condition chips, dates, status, match count. */
 export function RuleCard({ rule, showVersion, context, actions }: {
   rule: RuleView; showVersion?: boolean
   /** A micro label above the name, e.g. the category in the drafts list. */
@@ -17,7 +17,7 @@ export function RuleCard({ rule, showVersion, context, actions }: {
 }) {
   const upcoming = rule.status === 'active' && !rule.inEffect && rule.validTo === null
   return (
-    <li className="flex gap-3 rounded-xl border bg-surface-1 p-3 transition-colors duration-[120ms] hover:bg-surface-2 sm:p-4">
+    <li className="group/row flex gap-3 rounded-md px-3 py-3 transition-colors duration-[120ms] hover:bg-surface-2">
       <span className="pt-0.5"><span className="sr-only">Priority </span><Keycap className="h-6 min-w-7 text-[13px]">{rule.priority}</Keycap></span>
       <div className="min-w-0 flex-1 space-y-2">
         {context && <p className="text-micro text-fg-muted">{context}</p>}

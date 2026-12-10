@@ -22,7 +22,7 @@ export function RuleCheckCard({ check, all, className }: { check: RuleCheck; all
         {outcomeText(check, all)}
         <span className="ml-auto font-mono text-[12px] text-fg-muted">v{check.version} · priority {check.priority}</span>
       </p>
-      {check.checks.length > 0 && <ul className="mt-2 border-t pt-2">{check.checks.map((c, i) => <RuleCheckRow key={i} check={c} />)}</ul>}
+      {check.checks.length > 0 && <ul className="mt-2 border-t border-subtle pt-2">{check.checks.map((c, i) => <RuleCheckRow key={i} check={c} />)}</ul>}
     </div>
   )
 }

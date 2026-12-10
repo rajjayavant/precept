@@ -25,7 +25,7 @@ export function DailyUpdateCard({ runs, today }: { runs: JobRun[]; today: string
     } catch (e) { toast.error(errorMessage(e)) } finally { setBusy(false) }
   }
   return (
-    <section aria-labelledby="daily-title" className="flex flex-wrap items-center gap-4 rounded-xl border bg-surface-1 p-4">
+    <section aria-labelledby="daily-title" className="flex flex-wrap items-center gap-4 rounded-xl border bg-surface-1 p-5 lg:p-6">
       <CalendarClock aria-hidden className="size-5 text-blue" />
       <div className="min-w-0 flex-1">
         <h2 id="daily-title" className="font-medium text-fg">Daily update</h2>

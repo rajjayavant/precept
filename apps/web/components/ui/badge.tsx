@@ -3,22 +3,22 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 import { Slot } from "radix-ui"
 
-/** Pill badges: token-colour text, 1px border at 40%, background at 12%. */
+/** Pill badges: filled, no border. Token colour at 12% behind full-colour text. */
 const badgeVariants = cva(
-  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border px-2 py-0 text-[12px] leading-5 font-medium whitespace-nowrap [&>svg]:pointer-events-none [&>svg]:size-3",
+  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full px-2 py-0 text-[12px] leading-5 font-medium whitespace-nowrap [&>svg]:pointer-events-none [&>svg]:size-3",
   {
     variants: {
       variant: {
-        default: "border-control/60 bg-surface-2 text-fg-2",
-        secondary: "border-control/60 bg-surface-2 text-fg-2",
-        outline: "border-control bg-transparent text-fg-2",
-        blue: "border-blue/40 bg-blue/12 text-blue",
-        red: "border-red/40 bg-red/12 text-red",
-        success: "border-success/40 bg-success/12 text-success",
-        warn: "border-warn/40 bg-warn/12 text-warn",
-        destructive: "border-danger/40 bg-danger/12 text-danger",
-        ghost: "border-transparent text-fg-2",
-        link: "border-transparent text-blue underline-offset-4 [a&]:hover:underline",
+        default: "bg-fg/8 text-fg-2",
+        secondary: "bg-fg/8 text-fg-2",
+        outline: "bg-fg/8 text-fg-2",
+        blue: "bg-blue/12 text-blue",
+        red: "bg-red/12 text-red",
+        success: "bg-success/12 text-success",
+        warn: "bg-warn/12 text-warn",
+        destructive: "bg-danger/12 text-danger",
+        ghost: "text-fg-2",
+        link: "text-blue underline-offset-4 [a&]:hover:underline",
       },
     },
     defaultVariants: { variant: "default" },

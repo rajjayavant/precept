@@ -37,7 +37,7 @@ export function WhySheet({ policy, employeeName }: { policy: ResolvedPolicy; emp
         </Button>
       </SheetTrigger>
       <SheetContent side="right" onEscapeKeyDown={(e) => { if (touring) e.preventDefault() }} onInteractOutside={(e) => { if (touring) e.preventDefault() }} className="w-full gap-0 overflow-y-auto border-l bg-surface-1/95 backdrop-blur-[16px] sm:max-w-lg sm:rounded-l-2xl">
-        <SheetHeader className="border-b p-5 pr-12">
+        <SheetHeader className="border-b border-subtle p-5 pr-12">
           <p className="text-micro text-fg-muted">{policy.categoryLabel}</p>
           <SheetTitle className="flex flex-wrap items-center gap-2 text-section">{policy.policyName} <ViaBadge via={policy.via} /></SheetTitle>
           <SheetDescription className="text-body text-fg-2">{policy.explanation.summary}</SheetDescription>

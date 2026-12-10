@@ -3,7 +3,7 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
 /** Initials in a small circle. Decorative: the name is always next to it. */
 export function Avatar({ name }: { name: string }) {
   return (
-    <span aria-hidden className="inline-flex size-7 shrink-0 items-center justify-center rounded-full border bg-surface-3 text-[11px] font-semibold text-fg-2">
+    <span aria-hidden className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-3 text-[11px] font-semibold text-fg-2">
       {initials(name)}
     </span>
   )

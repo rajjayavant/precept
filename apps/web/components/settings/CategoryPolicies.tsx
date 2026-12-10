@@ -11,7 +11,7 @@ interface Props { category: CategoryView; categories: CategoryView[]; today: str
 export function CategoryPolicies({ category: c, categories, today, names, unused }: Props) {
   const defaultName = c.policies.find((p) => p.policyId === c.defaultPolicyId)?.name
   return (
-    <section id={`category-${c.categoryKey}`} aria-labelledby={`cat-title-${c.categoryKey}`} className="scroll-mt-20 rounded-xl border bg-surface-1 p-4 sm:p-5">
+    <section id={`category-${c.categoryKey}`} aria-labelledby={`cat-title-${c.categoryKey}`} className="scroll-mt-20 rounded-xl border bg-surface-1 p-5 lg:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id={`cat-title-${c.categoryKey}`} className="flex flex-wrap items-center gap-2 text-section">
@@ -25,9 +25,9 @@ export function CategoryPolicies({ category: c, categories, today, names, unused
         </div>
         {c.limit === 'one' && <CategoryDialog category={c} today={today} names={names} />}
       </div>
-      <ul className="mt-3 divide-y rounded-lg border">
+      <ul className="mt-3 divide-y divide-subtle">
         {c.policies.map((p) => (
-          <li key={p.policyId} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3">
+          <li key={p.policyId} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
             <div className="min-w-0 flex-1 basis-56">
               <p className="flex flex-wrap items-center gap-2 font-medium text-fg">
                 {p.name}

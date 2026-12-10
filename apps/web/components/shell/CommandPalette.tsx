@@ -15,7 +15,7 @@ interface RuleHit { ruleKey: string; name: string; category: string }
 
 function Row({ icon, children, hint, onSelect, value }: { icon: ReactNode; children: ReactNode; hint?: ReactNode; onSelect: () => void; value: string }) {
   return (
-    <CommandItem value={value} onSelect={onSelect} className="min-h-10 gap-3 rounded-lg px-3 data-[selected=true]:bg-surface-2">
+    <CommandItem value={value} onSelect={onSelect} className="min-h-10 gap-3 rounded-md px-3 data-[selected=true]:bg-surface-2">
       <span aria-hidden className="text-fg-muted">{icon}</span>
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {hint}
@@ -47,8 +47,8 @@ export function CommandPalette({ people, groups }: { people: Person[]; groups: N
     <D.Root open={open} onOpenChange={setOpen}>
       <D.Portal>
         <D.Overlay className="fixed inset-0 z-50 bg-canvas/60 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0" />
-        <div aria-hidden className="pointer-events-none fixed top-[10vh] left-1/2 z-50 h-[440px] w-[min(680px,94vw)] -translate-x-1/2 rounded-[40px] opacity-50 blur-3xl">
-          <GrainLayer shape="corners" className="rounded-[40px]" />
+        <div aria-hidden className="pointer-events-none fixed top-[10vh] left-1/2 z-50 h-[440px] w-[min(680px,94vw)] -translate-x-1/2 rounded-full opacity-50 blur-3xl">
+          <GrainLayer shape="corners" className="rounded-full" />
         </div>
         <D.Content
           className="fixed top-[12vh] left-1/2 z-50 w-[min(640px,calc(100vw-1.5rem))] -translate-x-1/2 overflow-hidden rounded-2xl border bg-surface-3/92 backdrop-blur-[16px] data-[state=open]:animate-in data-[state=open]:fade-in-0"
@@ -93,7 +93,7 @@ export function CommandPalette({ people, groups }: { people: Person[]; groups: N
                 ))}
               </CommandGroup>
             </CommandList>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t px-4 py-2 text-caption text-fg-muted">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-subtle px-4 py-2 text-caption text-fg-muted">
               <span className="flex items-center gap-1"><Keycap>↑</Keycap><Keycap>↓</Keycap> to move</span>
               <span className="flex items-center gap-1"><Keycap>↵</Keycap> to open</span>
               <span className="flex items-center gap-1"><Keycap>esc</Keycap> to close</span>

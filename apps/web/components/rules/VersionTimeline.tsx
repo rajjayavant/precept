@@ -10,12 +10,12 @@ import { whatChanged } from './what-changed'
 export function VersionTimeline({ versions, changes = {} }: { versions: RuleVersionView[]; changes?: Record<string, string> }) {
   const byVersion = [...versions].sort((a, b) => a.version - b.version)
   return (
-    <ol className="relative space-y-3 border-l pl-5">
+    <ol className="relative border-l pl-5">
       {versions.map((v) => {
         const prev = byVersion.filter((x) => x.version < v.version && x.status === 'active').at(-1)
         return (
-          <li key={v.ruleId} className="relative rounded-xl border bg-surface-1 p-4">
-            <span aria-hidden className="absolute top-5 -left-[26px] size-2.5 rounded-full bg-blue ring-4 ring-canvas" />
+          <li key={v.ruleId} className="relative py-3">
+            <span aria-hidden className="absolute top-4 -left-[26px] size-2.5 rounded-full bg-blue ring-4 ring-surface-1" />
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-medium text-fg">Version {v.version}</h3>
               {v.status === 'draft' && <Badge variant="warn">Draft</Badge>}

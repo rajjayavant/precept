@@ -18,7 +18,7 @@ export default async function GroupsPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <GrainBand className="mb-6">
-        <div className="flex flex-wrap items-end justify-between gap-4 rounded-xl border bg-surface-1 p-4 sm:p-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <h1 className="text-page-title">Groups</h1>
             <p className="mt-1 max-w-2xl text-fg-2">Named sets of people. Rules can target a group instead of repeating conditions.</p>
