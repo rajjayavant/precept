@@ -16,27 +16,35 @@ export const conditionSchema: z.ZodType<Condition> = z.lazy(() =>
   ]),
 )
 
-const nullableText = z.string().nullable().default(null)
+const nullableText = z.string().nullable()
 
-export const employeeFields = {
-  name: z.string().min(1), email: z.string().email(), joinDate: isoDate, exitDate: isoDate.nullable().default(null),
+/** Field types only. Defaults are applied by employeeSchema, never by the partial update. */
+const fieldTypes = {
+  name: z.string().min(1), email: z.string().email(), joinDate: isoDate, exitDate: isoDate.nullable(),
   status: z.enum(['pre_hire', 'active', 'on_leave', 'terminated']), title: z.string().min(1), level: z.string().min(1),
   department: z.string().min(1), employmentType: z.enum(['full_time', 'part_time', 'contractor']),
-  payType: z.enum(['hourly', 'salaried']), legalEntity: z.string().min(1), managerId: id.nullable().default(null),
+  payType: z.enum(['hourly', 'salaried']), legalEntity: z.string().min(1), managerId: id.nullable(),
   workCountry: z.string().length(2), workState: nullableText, workCity: nullableText,
   workArrangement: z.enum(['onsite', 'hybrid', 'remote']), homeCountry: z.string().length(2), homeState: nullableText,
-  custom: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])).default({}),
+  custom: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])),
   changeNote: nullableText,
+}
+
+export const employeeFields = {
+  ...fieldTypes,
+  exitDate: fieldTypes.exitDate.default(null), managerId: fieldTypes.managerId.default(null),
+  workState: nullableText.default(null), workCity: nullableText.default(null), homeState: nullableText.default(null),
+  custom: fieldTypes.custom.default({}), changeNote: nullableText.default(null),
 }
 
 export const employeeSchema = z.strictObject({
   employeeId: id, validFrom: isoDate, validTo: isoDate.nullable().default(null), ...employeeFields,
 })
 
-/** Partial update: only the fields being changed, never defaults filled in. */
+/** Partial update: only the fields being changed. Omitted fields stay omitted (no defaults). */
 export const employeeChangesSchema = z.strictObject(
-  Object.fromEntries(Object.entries(employeeFields).map(([k, v]) => [k, v.optional()])) as {
-    [K in keyof typeof employeeFields]: z.ZodOptional<(typeof employeeFields)[K]>
+  Object.fromEntries(Object.entries(fieldTypes).map(([k, v]) => [k, v.optional()])) as {
+    [K in keyof typeof fieldTypes]: z.ZodOptional<(typeof fieldTypes)[K]>
   },
 ).refine((o) => Object.keys(o).length > 0, 'Change at least one field')
 

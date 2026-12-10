@@ -44,6 +44,13 @@ describe('write path', () => {
     expect(policies.body.policies.some((p) => p.policyId === 'pol_sick_ca')).toBe(true)
   })
 
+  test('PATCH only changes the fields it names', async () => {
+    const { call } = await testApp()
+    await call('PATCH', '/employees/emp_sofia', { changes: { workState: 'CA' }, effectiveFrom: '2026-12-01' })
+    const { body } = await call<{ record: { managerId: string | null; workCity: string | null; homeState: string | null; workState: string } }>('GET', '/employees/emp_sofia')
+    expect(body.record).toMatchObject({ workState: 'CA', managerId: 'emp_james', workCity: 'Austin', homeState: 'TX' })
+  })
+
   test('repeating the same PATCH changes no assignments', async () => {
     const { call } = await testApp()
     await call('PATCH', '/employees/emp_sofia', relocate)
