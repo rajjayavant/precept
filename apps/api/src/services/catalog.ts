@@ -53,6 +53,9 @@ export function catalogService({ repo, dataset, today }: { repo: Repository; dat
         }))
     },
 
+    /** Who can make changes (for the activity filter). */
+    users: () => repo.users(),
+
     /** Every version, newest first, with who saved it. */
     async ruleVersions(ruleKey: Id) {
       const [data, versions, users] = await Promise.all([dataset.load(), repo.ruleVersions(ruleKey), repo.users()])

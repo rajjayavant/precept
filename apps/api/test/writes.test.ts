@@ -38,8 +38,8 @@ describe('write path', () => {
     expect(effects.body.every((e) => e.causedBy === body.change.changeId && e.objectType === 'assignment')).toBe(true)
     expect(effects.body.map((e) => e.action).sort()).toEqual(['assigned', 'assigned', 'assigned', 'unassigned'])
 
-    const log = await call<ChangeLogEntry[]>('GET', '/changes?objectType=employee&objectId=emp_sofia')
-    expect(log.body[0]?.changeId).toBe(body.change.changeId)
+    const log = await call<{ entries: ChangeLogEntry[] }>('GET', '/changes?objectType=employee&objectId=emp_sofia')
+    expect(log.body.entries[0]?.changeId).toBe(body.change.changeId)
     const policies = await call<ResolveResult>('GET', '/employees/emp_sofia/policies')
     expect(policies.body.policies.some((p) => p.policyId === 'pol_sick_ca')).toBe(true)
   })

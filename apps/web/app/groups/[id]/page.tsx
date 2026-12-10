@@ -23,8 +23,9 @@ const onDate = (p: { validFrom: string; validTo: string | null }, d: string) => 
 export default async function GroupPage({ params, searchParams }: Props) {
   const { id } = await params
   const { date: asked, tab } = await searchParams
-  const [{ today }, detail, members, people, groups, attributes, operators] = await Promise.all([
+  const [{ today }, detail, members, people, groups, attributes, operators, records, pickLog] = await Promise.all([
     api.health(), api.group(id, asked), api.groupMembers(id, asked), api.people(), api.groups(), api.attributes(), api.operators(),
+    api.changes({ objectType: 'group', objectId: id, limit: 200 }), api.changes({ objectType: 'group_pick', objectId: id, limit: 200 }),
   ])
   const date = asked ?? today
   const names = Object.fromEntries([...people.map((p) => [p.employeeId, p.name]), ...groups.map((g) => [g.groupId, g.name])])
@@ -49,7 +50,7 @@ export default async function GroupPage({ params, searchParams }: Props) {
             people={people} date={date} today={today} names={names} />}
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <UsedBy rules={detail.usedByRules} />
-        <GroupHistory detail={detail} />
+        <GroupHistory detail={detail} records={records.entries} picks={pickLog.entries} />
       </div>
     </>
   )

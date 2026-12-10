@@ -1,6 +1,7 @@
 import type { ISODate } from '@hr/core'
 import { createRepository, type SqlClient } from '@hr/db'
 import { catalogService } from './catalog'
+import { activityService } from './activity'
 import { changeService } from './changes'
 import { dailyJobService } from './daily-job'
 import { datasetService } from './dataset'
@@ -19,6 +20,7 @@ export function createServices({ db, today }: AppDeps) {
     queries: queryService({ repo, dataset }),
     catalog: catalogService({ repo, dataset, today }),
     groups: groupService({ dataset, today }),
+    activity: activityService({ repo, dataset }),
     changes: changeService({ db, repo, dataset, today }),
     time,
     daily: dailyJobService({ db, repo, time, today }),

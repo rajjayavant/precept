@@ -31,6 +31,11 @@ function crumbsFor(path: string, names: Record<string, string>): Crumb[] {
     else if (id) out.push({ label: names[id] ?? 'Group', href: path })
     return out
   }
+  if (section === 'activity') {
+    const out: Crumb[] = [{ label: 'Activity', href: '/activity' }]
+    if (id) out.push({ label: 'Change details', href: path })
+    return out
+  }
   return []
 }
 

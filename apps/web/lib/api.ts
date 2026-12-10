@@ -2,7 +2,7 @@
 import type { AssignmentDiff, Change, ChangeLogEntry, Employee, EmployeeChanges, Explanation, Group, ResolveResult, Rule } from '@hr/core'
 import type {
   ApiErrorBody, AttributeMeta, CategoryView, EmployeeDetail, EmployeeListItem, GroupDetail, GroupMember, GroupView, OperatorMeta, Person,
-  RuleCategoryView, RuleInput, RuleVersionView, StoredAssignment, WriteResult,
+  ActivityFilter, ActivityPage, ChangeDetail, DailyRunResult, JobRun, RuleCategoryView, RuleInput, RuleVersionView, StoredAssignment, WriteResult,
 } from './types'
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8787'
@@ -41,8 +41,14 @@ export const api = {
   policies: (id: string, date?: string) => request<ResolveResult>(`/employees/${enc(id)}/policies${q(date)}`),
   explain: (id: string, policyId: string, date?: string) => request<Explanation>(`/employees/${enc(id)}/policies/${enc(policyId)}/explain${q(date)}`),
   assignments: (id: string) => request<StoredAssignment[]>(`/employees/${enc(id)}/assignments`),
-  changesFor: (objectType: ChangeLogEntry['objectType'], objectId: string) =>
-    request<ChangeLogEntry[]>(`/changes?objectType=${enc(objectType)}&objectId=${enc(objectId)}`),
+  changes: (f: ActivityFilter = {}) => {
+    const q = new URLSearchParams(Object.entries(f).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)])).toString()
+    return request<ActivityPage>(`/changes${q ? `?${q}` : ''}`)
+  },
+  change: (changeId: string) => request<ChangeDetail>(`/changes/${enc(changeId)}`),
+  users: () => request<{ userId: string; name: string; role: string }[]>('/meta/users'),
+  jobRuns: () => request<JobRun[]>('/jobs/daily'),
+  runDailyJob: () => request<DailyRunResult>('/jobs/daily/run', { method: 'POST', body: {} }),
   categories: () => request<CategoryView[]>('/categories'),
   rules: () => request<RuleCategoryView[]>('/rules'),
   ruleVersions: (ruleKey: string) => request<RuleVersionView[]>(`/rules/${enc(ruleKey)}`),

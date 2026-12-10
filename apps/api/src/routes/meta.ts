@@ -7,3 +7,4 @@ export const metaRoutes = (s: Services) =>
     .get('/attributes', (c) => c.json(s.catalog.attributes()))
     .get('/operators', (c) => c.json(s.catalog.operators()))
     .get('/people', async (c) => c.json(await s.catalog.people()))
+    .get('/users', async (c) => c.json(await s.catalog.users()))

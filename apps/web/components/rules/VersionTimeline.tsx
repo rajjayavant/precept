@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { ConditionChips } from '@/components/policy/ConditionChips'
 import { Badge } from '@/components/ui/badge'
 import { formatDate } from '@/lib/format'
@@ -5,7 +6,8 @@ import type { RuleVersionView } from '@/lib/types'
 import { whatChanged } from './what-changed'
 
 /** Every version, newest first: condition, priority, dates, who saved it, and what changed. */
-export function VersionTimeline({ versions }: { versions: RuleVersionView[] }) {
+/** changes: version → the change that saved it. */
+export function VersionTimeline({ versions, changes = {} }: { versions: RuleVersionView[]; changes?: Record<string, string> }) {
   const byVersion = [...versions].sort((a, b) => a.version - b.version)
   return (
     <ol className="relative space-y-3 border-l pl-5">
@@ -25,6 +27,11 @@ export function VersionTimeline({ versions }: { versions: RuleVersionView[] }) {
             <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-caption text-fg-muted">
               <span><span className="font-mono">{formatDate(v.validFrom)}</span> → <span className="font-mono">{v.validTo ? formatDate(v.validTo) : 'ongoing'}</span></span>
               <span>Saved by {v.createdByName} on <span className="font-mono">{formatDate(v.createdAt)}</span></span>
+              {changes[String(v.version)] && (
+                <Link className="text-blue underline decoration-blue/50 hover:decoration-blue" href={`/activity/${changes[String(v.version)]}`}>
+                  View the change<span className="sr-only">: version {v.version}</span>
+                </Link>
+              )}
             </p>
           </li>
         )

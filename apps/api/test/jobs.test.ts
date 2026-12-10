@@ -6,11 +6,16 @@ interface JobRun { fromDate: string; toDate: string; status: string; employeesSy
 interface DailyResult { run: JobRun | null; skipped: boolean; changeId: string | null }
 
 describe('daily job', () => {
-  test('first run starts from the import date; nothing to do on the import day', async () => {
-    const { call } = await testApp('2026-12-10')
+  test('first run on the import day is recorded with nothing to do; a second run is skipped', async () => {
+    const { call, repo } = await testApp('2026-12-10')
+    const counts = await repo.tableCounts()
     const res = await call<DailyResult>('POST', '/jobs/daily/run')
-    expect(res.body).toEqual({ run: null, skipped: true, changeId: null })
-    expect((await call<JobRun[]>('GET', '/jobs/daily')).body).toEqual([])
+    expect(res.body.skipped).toBe(false)
+    expect(res.body.changeId).toBeNull()
+    expect(res.body.run).toMatchObject({ fromDate: '2026-12-10', toDate: '2026-12-10', status: 'succeeded', employeesSynced: 0 })
+    expect(await repo.tableCounts()).toEqual(counts)
+    expect((await call<DailyResult>('POST', '/jobs/daily/run')).body.skipped).toBe(true)
+    expect((await call<JobRun[]>('GET', '/jobs/daily')).body).toHaveLength(1)
   })
 
   test('catches up across the tenure crossings, once, and is idempotent', async () => {

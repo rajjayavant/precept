@@ -32,6 +32,13 @@ export const picksBody = z.strictObject({ include: ids, exclude: ids, remove: id
 export const reconcileBody = z.strictObject({ from: isoDate, to: isoDate }).refine((b) => b.from <= b.to, '"from" must not be after "to"')
 export const rulesQuery = z.object({ category: z.string().optional() })
 export const changesQuery = z.object({
-  objectType: z.enum(['employee', 'group', 'group_pick', 'policy', 'rule', 'assignment']), objectId: id,
+  objectType: z.enum(['employee', 'group', 'group_pick', 'policy', 'rule', 'assignment']).optional(),
+  objectId: id.optional(),
+  actorId: id.optional(),
+  employeeId: id.optional(),
+  from: isoDate.optional(),
+  to: isoDate.optional(),
+  cursor: z.string().max(200).optional(),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
 })
 export { conditionSchema }

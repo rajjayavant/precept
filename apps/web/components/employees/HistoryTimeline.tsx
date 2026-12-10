@@ -1,7 +1,7 @@
 import type { Employee } from '@hr/core'
 import { Circle, CircleDot, CircleMinus, CirclePlus } from 'lucide-react'
+import Link from 'next/link'
 import { ViaBadge } from '@/components/policy/ViaBadge'
-import { API_URL } from '@/lib/api'
 import { label, location } from '@/lib/format'
 import type { StoredAssignment } from '@/lib/types'
 
@@ -13,7 +13,10 @@ const ICON = { record: CircleDot, start: CirclePlus, end: CircleMinus } as const
 const TONE = { record: 'text-blue', start: 'text-success', end: 'text-fg-muted' } as const
 
 /** Record changes and assignment starts/ends, newest first, as an ordered list. */
-export function HistoryTimeline({ history, assignments }: { history: Employee[]; assignments: StoredAssignment[] }) {
+const LINK = 'whitespace-nowrap text-blue underline decoration-blue/50 hover:decoration-blue'
+
+/** recordChanges: the change that created each record, keyed by the record's validFrom. */
+export function HistoryTimeline({ history, assignments, recordChanges = {} }: { history: Employee[]; assignments: StoredAssignment[]; recordChanges?: Record<string, string> }) {
   const items: Item[] = [
     ...history.map((r, i) => ({ kind: 'record' as const, date: r.validFrom, record: r, first: i === 0 })),
     ...assignments.map((a) => ({ kind: 'start' as const, date: a.validFrom, a })),
@@ -41,13 +44,12 @@ export function HistoryTimeline({ history, assignments }: { history: Employee[];
             {it.kind === 'record' ? (
               <p className="text-caption text-fg-2">
                 {it.record.title} (<span className="font-mono">{it.record.level}</span>), {it.record.department} · {location(it.record.workCity, it.record.workState, it.record.workCountry)} · {label(it.record.employmentType)}
+                {recordChanges[it.record.validFrom] && <>{' '}<Link className={LINK} href={`/activity/${recordChanges[it.record.validFrom]}`}>View the change<span className="sr-only">: record from {it.date}</span></Link></>}
               </p>
             ) : (
               <p className="text-caption text-fg-2">
-                {it.kind === 'start' ? it.a.reason : `No longer given from this date.`}{' '}
-                <a className="whitespace-nowrap text-blue underline decoration-blue/50 hover:decoration-blue" href={`${API_URL}/changes/${it.a.changeId}/effects`} target="_blank" rel="noreferrer">
-                  View the change record<span className="sr-only"> (opens the raw record in a new tab)</span>
-                </a>
+                {it.kind === 'start' ? it.a.reason : `No longer given from this date.`}
+                {it.kind === 'start' && <>{' '}<Link className={LINK} href={`/activity/${it.a.changeId}`}>View the change<span className="sr-only">: assigned {it.a.policyName}</span></Link></>}
               </p>
             )}
           </li>

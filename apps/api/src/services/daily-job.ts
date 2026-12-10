@@ -17,21 +17,28 @@ export interface DailyJobResult {
 interface Deps { db: SqlClient; repo: Repository; time: TimeReconcileService; today: () => ISODate }
 
 export function dailyJobService({ db, repo, time, today }: Deps) {
-  /** Where the next run starts: the last successful to_date, else the import date. */
-  async function startDate(): Promise<ISODate> {
-    const last = await repo.lastSucceededRun(DAILY_JOB)
-    if (last) return last.toDate
-    return (await repo.importDate(SEED_ROOT_CHANGE_ID)) ?? today()
-  }
-
   return {
+    /**
+     * Runs from the last successful to_date (else the import date) up to today. A second run on the
+     * same day does nothing. The very first run is always recorded, even with nothing to catch up,
+     * so "the daily update ran today" holds on a fresh database.
+     */
     async run(): Promise<DailyJobResult> {
-      const from = await startDate()
+      const last = await repo.lastSucceededRun(DAILY_JOB)
       const to = today()
-      if (from >= to) return { run: await repo.lastSucceededRun(DAILY_JOB), skipped: true, changeId: null }
+      if (last && last.toDate >= to) return { run: last, skipped: true, changeId: null }
+      const from = last?.toDate ?? (await repo.importDate(SEED_ROOT_CHANGE_ID)) ?? to
+      const startedAt = new Date().toISOString()
 
       const runId = newId('run')
-      await db.batch([jobStatements.startJobRun({ jobName: DAILY_JOB, runId, fromDate: from, toDate: to, startedAt: new Date().toISOString() })])
+      if (from >= to) {
+        await db.batch([
+          jobStatements.startJobRun({ jobName: DAILY_JOB, runId, fromDate: to, toDate: to, startedAt }),
+          jobStatements.finishJobRun(runId, { status: 'succeeded', finishedAt: startedAt, triggersFound: 0, employeesSynced: 0, error: null }),
+        ])
+        return { run: await repo.jobRun(runId), skipped: false, changeId: null }
+      }
+      await db.batch([jobStatements.startJobRun({ jobName: DAILY_JOB, runId, fromDate: from, toDate: to, startedAt })])
       try {
         const result = await time.run(from, to)
         const synced = new Set([...result.writes.opened, ...result.writes.closed, ...result.writes.removed].map((w) => w.employeeId))

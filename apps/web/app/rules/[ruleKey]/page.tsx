@@ -9,6 +9,7 @@ import { VersionTimeline } from '@/components/rules/VersionTimeline'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api'
+import { changesBy } from '@/lib/change-links'
 
 type Props = { params: Promise<{ ruleKey: string }> }
 
@@ -19,7 +20,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function RulePage({ params }: Props) {
   const { ruleKey } = await params
-  const [{ today }, versions, categories, people, groups] = await Promise.all([api.health(), api.ruleVersions(ruleKey), api.categories(), api.people(), api.groups()])
+  const [{ today }, versions, categories, people, groups, log] = await Promise.all([
+    api.health(), api.ruleVersions(ruleKey), api.categories(), api.people(), api.groups(), api.changes({ objectType: 'rule', objectId: ruleKey, limit: 200 }),
+  ])
   const draft = versions.find((v) => v.status === 'draft')
   const active = versions.filter((v) => v.status === 'active')
   const current = active.find((v) => v.inEffect) ?? active[0]
@@ -53,7 +56,7 @@ export default async function RulePage({ params }: Props) {
       <section aria-labelledby="versions-title">
         <h2 id="versions-title" className="mb-3 text-section">Versions</h2>
         <p className="mb-4 max-w-2xl text-caption text-fg-muted">Older versions are kept, so past dates are still explained with the version that applied then.</p>
-        <VersionTimeline versions={versions} />
+        <VersionTimeline versions={versions} changes={changesBy(log.entries, 'version')} />
       </section>
     </>
   )

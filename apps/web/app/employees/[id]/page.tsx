@@ -7,6 +7,7 @@ import { GroupChips } from '@/components/policy/GroupChips'
 import { PolicyGrid } from '@/components/policy/PolicyGrid'
 import { AsOfDatePicker } from '@/components/shell/AsOfDatePicker'
 import { api } from '@/lib/api'
+import { changesBy } from '@/lib/change-links'
 import { formatDate } from '@/lib/format'
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ date?: string; tab?: string }> }
@@ -51,12 +52,12 @@ export default async function EmployeePage({ params, searchParams }: Props) {
 }
 
 async function HistorySection({ id }: { id: string }) {
-  const [{ history }, assignments] = await Promise.all([api.employee(id), api.assignments(id)])
+  const [{ history }, assignments, log] = await Promise.all([api.employee(id), api.assignments(id), api.changes({ objectType: 'employee', objectId: id, limit: 200 })])
   return (
     <section aria-labelledby="history-title">
       <h2 id="history-title" className="text-section">History</h2>
       <p className="mb-4 text-caption text-fg-muted">Record changes and policy assignments, newest first. Recorded up to today.</p>
-      <HistoryTimeline history={history} assignments={assignments} />
+      <HistoryTimeline history={history} assignments={assignments} recordChanges={changesBy(log.entries, 'validFrom')} />
     </section>
   )
 }

@@ -38,3 +38,23 @@ export interface WriteResult {
 }
 export interface ApiErrorBody { error: { code: string; message: string; details?: unknown } }
 export interface NamedGroup { groupId: string; name: string }
+
+// Activity log
+export type ActivityKind = 'import' | 'daily' | 'employee' | 'rule' | 'reorder' | 'group' | 'picks' | 'policy' | 'category' | 'assignment'
+export type ActivityItem = ChangeLogEntry & { effectCount: number; kind: ActivityKind; sentence: string; actorName: string }
+export interface ActivityPage { entries: ActivityItem[]; nextCursor: string | null }
+export interface FieldChangeView { label: string; before: string; after: string }
+export interface PersonEffect { employeeId: string; name: string; summary: string; switched: { category: string; from: string; to: string }[]; gained: string[]; lost: string[]; renewed: string[] }
+export interface ChangeDetail {
+  entry: ActivityItem & { fields: FieldChangeView[] }
+  cause: ActivityItem | null
+  effects: { people: PersonEffect[]; other: ActivityItem[]; entries: { changeId: string; sentence: string }[] }
+}
+export interface ActivityFilter { objectType?: ChangeLogEntry['objectType']; objectId?: string; actorId?: string; employeeId?: string; from?: string; to?: string; cursor?: string; limit?: number }
+
+// Daily job
+export interface JobRun {
+  jobName: string; runId: string; fromDate: string; toDate: string; startedAt: string; finishedAt: string | null
+  status: 'running' | 'succeeded' | 'failed'; triggersFound: number; employeesSynced: number; error: string | null
+}
+export interface DailyRunResult { run: JobRun | null; skipped: boolean; changeId: string | null }
