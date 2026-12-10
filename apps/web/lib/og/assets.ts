@@ -7,10 +7,8 @@ const buffer = async (path: string) => { const b = await readFile(path); return 
 
 export async function loadCardFonts(assetsDir: string): Promise<CardFonts> {
   const font = (f: string) => buffer(join(assetsDir, 'fonts', f))
-  const [interRegular, interSemiBold, monoRegular] = await Promise.all([
-    font('inter-latin-400-normal.woff'), font('inter-latin-600-normal.woff'), font('jetbrains-mono-latin-400-normal.woff'),
-  ])
-  return { interRegular, interSemiBold, monoRegular }
+  const [interRegular, interSemiBold] = await Promise.all([font('inter-latin-400-normal.woff'), font('inter-latin-600-normal.woff')])
+  return { interRegular, interSemiBold }
 }
 
 export async function dataUrl(path: string, mime: string): Promise<string> {

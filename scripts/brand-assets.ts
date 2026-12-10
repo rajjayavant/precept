@@ -59,7 +59,7 @@ async function cleanMark(path: string): Promise<Buffer> {
 // ── Contrast check: text must keep 4.5:1 against the brightest background behind it ─────────────
 const linear = (c: number) => { const s = c / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4 }
 const luminance = (r: number, g: number, b: number) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
-const DIMMEST_TEXT = luminance(0x9c, 0x9c, 0x9d) // the mono footer line
+const DIMMEST_TEXT = luminance(0xce, 0xce, 0xce) // the tagline
 
 async function checkContrast(label: string, background: Buffer, layout: CardLayout, blockHeight: number) {
   // Slightly blurred, so single grain pixels don't count as the background behind a glyph.
@@ -74,7 +74,7 @@ async function checkContrast(label: string, background: Buffer, layout: CardLayo
   console.log(`  ${label}: dimmest text vs brightest background behind it = ${ratio.toFixed(2)}:1`)
   if (ratio < 4.5) throw new Error(`${label}: text contrast ${ratio.toFixed(2)}:1 is under 4.5:1; move the text or crop differently`)
 }
-const TEXT_BLOCK_HEIGHT = 250 // title + two tagline lines + footer, with margins (see lib/og/card.tsx)
+const TEXT_BLOCK_HEIGHT = 190 // title + two tagline lines, with margins (see lib/og/card.tsx)
 
 // ── Icons ────────────────────────────────────────────────────────────────────────────────────────
 console.log('Icons')

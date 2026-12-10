@@ -5,16 +5,15 @@ import { ImageResponse } from 'next/og'
 export const OG_TEXT = {
   title: 'Precept',
   tagline: 'Policies that assign themselves, and explain why.',
-  footer: 'Built for the Foresight take-home',
 } as const
 export const OG_ALT = 'Precept: policies that assign themselves, and explain why.'
 
 /** Where the text block sits; it must stay on the dark, empty side of the background. */
 export interface CardLayout { width: number; height: number; left: number; top: number; textWidth: number }
-export const OG_LAYOUT: CardLayout = { width: 1200, height: 630, left: 80, top: 196, textWidth: 520 }
+export const OG_LAYOUT: CardLayout = { width: 1200, height: 630, left: 80, top: 226, textWidth: 520 }
 export const BANNER_LAYOUT: CardLayout = { width: 1280, height: 640, left: 96, top: 72, textWidth: 640 }
 
-export interface CardFonts { interRegular: ArrayBuffer; interSemiBold: ArrayBuffer; monoRegular: ArrayBuffer }
+export interface CardFonts { interRegular: ArrayBuffer; interSemiBold: ArrayBuffer }
 
 export function renderCard(background: string, layout: CardLayout, fonts: CardFonts): ImageResponse {
   const { width, height, left, top, textWidth } = layout
@@ -26,7 +25,6 @@ export function renderCard(background: string, layout: CardLayout, fonts: CardFo
         <div style={{ position: 'absolute', left, top, width: textWidth, display: 'flex', flexDirection: 'column' }}>
           <div style={{ fontFamily: 'Inter', fontWeight: 600, fontSize: 72, lineHeight: 1.1, letterSpacing: '-0.02em', color: '#f9f9f9' }}>{OG_TEXT.title}</div>
           <div style={{ marginTop: 18, fontFamily: 'Inter', fontWeight: 400, fontSize: 32, lineHeight: 1.3, color: '#cecece' }}>{OG_TEXT.tagline}</div>
-          <div style={{ marginTop: 30, fontFamily: 'JetBrains Mono', fontWeight: 400, fontSize: 22, lineHeight: 1.3, color: '#9c9c9d' }}>{OG_TEXT.footer}</div>
         </div>
       </div>
     ),
@@ -35,7 +33,6 @@ export function renderCard(background: string, layout: CardLayout, fonts: CardFo
       fonts: [
         { name: 'Inter', data: fonts.interRegular, weight: 400, style: 'normal' },
         { name: 'Inter', data: fonts.interSemiBold, weight: 600, style: 'normal' },
-        { name: 'JetBrains Mono', data: fonts.monoRegular, weight: 400, style: 'normal' },
       ],
     },
   )

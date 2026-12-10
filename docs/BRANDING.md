@@ -205,7 +205,7 @@ On the right, a large, softly glowing version of an abstract mark: three stacked
 Keep the left half calm and dark with plenty of empty space for a headline to be added later. Keep everything important inside the central 1200x630 area. No text, no letters, no logos of real brands, no diagonal stripes.
 ```
 
-Then crop it to 1200×630 and add in Figma or code: "Precept" (Inter SemiBold 72, `#f9f9f9`), the tagline (Inter 32, `#cecece`), and a small mono line "Built for the Foresight take-home" (JetBrains Mono 22, `#9c9c9d`), all on the left.
+Then crop it to 1200×630 and add in Figma or code: "Precept" (Inter SemiBold 72, `#f9f9f9`) and the tagline (Inter 32, `#cecece`), both on the left.
 
 **Code option:** let Next.js render the text with `apps/web/app/opengraph-image.tsx` (`ImageResponse`), using the generated background as the image. The text then stays crisp and editable.
 
