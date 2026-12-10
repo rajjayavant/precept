@@ -61,7 +61,7 @@ export function EmployeeFields({ values, onChange, attributes, people, errors = 
         {choice('payType')}
         {text('legalEntity')}
         <Field id={id('managerId')} label="Manager" error={errors.managerId}>
-          <EmployeeCombobox id={id('managerId')} people={managers} value={values.managerId ? [values.managerId] : []} noneLabel="No manager" labelledBy={`${id('managerId')}-label`}
+          <EmployeeCombobox id={id('managerId')} people={managers} value={values.managerId ? [values.managerId] : []} noneLabel="No manager" allowNone labelledBy={`${id('managerId')}-label`}
             onChange={(ids) => set('managerId', ids[0] ?? '')} describedBy={describedBy(id('managerId'), errors.managerId)} />
         </Field>
         {!hideStatus && choice('status')}

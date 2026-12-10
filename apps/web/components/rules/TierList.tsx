@@ -16,7 +16,7 @@ import { RuleCard } from './RuleCard'
 
 interface Props { title: string; tone: string; rules: RuleView[]; categoryKey: string; categoryLabel: string; isOverride: boolean; today: string; names: Record<string, string> }
 
-/** One tier (overrides or rules) of a category, with a Reorder mode: move buttons, effective date, preview, save. */
+/** One tier (overrides or rules) of a category, with a Reorder mode: move buttons, effective date, an optional preview, save. */
 export function TierList({ title, tone, rules, categoryKey, categoryLabel, isOverride, today, names }: Props) {
   const router = useRouter()
   const live = rules.filter((r) => r.status === 'active' && r.inEffect)
@@ -68,7 +68,7 @@ export function TierList({ title, tone, rules, categoryKey, categoryLabel, isOve
             </div>
             <Button type="button" variant="ghost" onClick={cancel} disabled={busy}>Cancel</Button>
             <Button type="button" variant="ghost" onClick={preview} disabled={busy}>Preview impact</Button>
-            <Button type="button" onClick={save} disabled={busy || !diffs}>Save order</Button>
+            <Button type="button" onClick={save} disabled={busy}>Save order</Button>
           </div>
         </div>
       )}

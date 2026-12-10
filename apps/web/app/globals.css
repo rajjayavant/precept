@@ -199,12 +199,10 @@
     #07080a;
 }
 
-/* Border beam (CSS port of Magic UI's border-beam: offset-path, no runtime library). */
-@keyframes border-beam { to { offset-distance: 100%; } }
-.beam-dot {
-  offset-path: rect(0 auto auto 0 round var(--beam-radius, 12px));
-  animation: border-beam var(--beam-duration, 8s) linear infinite;
-}
+/* Border beam: dashes travelling an SVG rounded rect (components/ui/border-beam.tsx). Every layer's
+   dash ends at the same head, so the tail fades behind it; the speed is constant around corners. */
+@keyframes border-beam { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+.beam-trail { animation: border-beam 8s linear infinite; will-change: stroke-dashoffset; }
 
 /* ── Motion safety ─────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
@@ -215,5 +213,5 @@
     transition-property: opacity !important;
     transition-duration: 150ms !important;
   }
-  .beam-dot { display: none; }
+  .beam-trail { display: none; }
 }

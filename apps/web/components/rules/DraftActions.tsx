@@ -8,10 +8,10 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { api } from '@/lib/api'
 import { errorMessage } from '@/lib/errors'
 import { savedToast } from '@/lib/saved'
-import type { RuleInput, RuleVersionView } from '@/lib/types'
+import type { RuleInput, RuleView } from '@/lib/types'
 
 /** Activate a draft (preview first) or discard it (nothing changes for anyone, so a plain confirm). */
-export function DraftActions({ draft, names }: { draft: RuleVersionView; names: Record<string, string> }) {
+export function DraftActions({ draft, names, size }: { draft: RuleView; names: Record<string, string>; size?: 'sm' }) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const input: RuleInput = {
@@ -26,7 +26,7 @@ export function DraftActions({ draft, names }: { draft: RuleVersionView; names: 
   return (
     <>
       <PreviewApplyDialog
-        trigger={<Button>Activate draft</Button>}
+        trigger={<Button size={size}>Activate draft</Button>}
         title={`Activate version ${draft.version}`}
         description={`The draft becomes the rule from ${draft.validFrom}. Preview who gains or loses ${draft.policyName}.`}
         inputsKey="draft"
@@ -39,7 +39,7 @@ export function DraftActions({ draft, names }: { draft: RuleVersionView; names: 
         <p className="text-caption text-fg-2">Who: {draft.conditionText}</p>
       </PreviewApplyDialog>
       <Dialog>
-        <DialogTrigger asChild><Button variant="ghost">Discard draft</Button></DialogTrigger>
+        <DialogTrigger asChild><Button variant="ghost" size={size}>Discard draft</Button></DialogTrigger>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-section">Discard the draft?</DialogTitle>

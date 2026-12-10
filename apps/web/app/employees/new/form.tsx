@@ -24,6 +24,14 @@ const START: FieldValues = {
 }
 type Basics = { name: string; email: string; title: string; joinDate: string }
 
+/** emp_ana_lopez, or emp_ana_lopez_2 when someone with the same name already has that id. */
+function uniqueId(base: string, people: Person[]): string {
+  const taken = new Set(people.map((p) => p.employeeId))
+  let id = base
+  for (let n = 2; taken.has(id); n++) id = `${base}_${n}`
+  return id
+}
+
 export function NewEmployeeForm({ today, attributes, people }: { today: string; attributes: AttributeMeta[]; people: Person[] }) {
   const router = useRouter()
   const [values, setValues] = useState(START)
@@ -33,8 +41,9 @@ export function NewEmployeeForm({ today, attributes, people }: { today: string; 
   const [status, setStatus] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [saved, setSaved] = useState(false)
-  const id = `emp_${slug(basics.name)}`
+  const id = uniqueId(`emp_${slug(basics.name) || 'new'}`, people)
   const names = Object.fromEntries(people.map((p) => [p.employeeId, p.name]))
+  const namesake = basics.name.trim() ? people.find((p) => p.name.trim().toLowerCase() === basics.name.trim().toLowerCase()) : undefined
 
   const employee = (): Employee => ({
     ...toRecord(values), employeeId: id, validFrom: basics.joinDate < today ? basics.joinDate : today, validTo: null,
@@ -63,13 +72,17 @@ export function NewEmployeeForm({ today, attributes, people }: { today: string; 
   })
   const save = () => run(async () => {
     const r = await api.addEmployee(employee())
-    const n = r.writes.opened.length
-    const msg = n > 0 ? `Saved. ${n} policy ${n === 1 ? 'change' : 'changes'} recorded` : `Saved. Policies will be assigned on ${formatDate(basics.joinDate)}`
-    setDiffs(r.diffs); setSaved(true); setStatus(msg)
-    toast.success(msg, { action: { label: 'View', onClick: () => router.push(`/employees/${id}?date=${basics.joinDate}`) } })
-    router.refresh()
+    const n = r.diffs.find((d) => d.employeeId === id)?.gained.length ?? 0
+    const future = basics.joinDate > today
+    const policies = `${n} ${n === 1 ? 'policy' : 'policies'}`
+    const msg = `New employee created. ${future ? `${policies} will be assigned on ${formatDate(basics.joinDate)}.` : `${policies} added.`}`
+    setSaved(true)
+    // Open their page first (as of the start date for a future hire, so the policies show), then confirm.
+    router.push(`/employees/${id}${future ? `?date=${basics.joinDate}` : ''}`)
+    toast.success(msg)
   })
   const setBasic = (k: keyof Basics) => (v: string) => { setBasics({ ...basics, [k]: v }); setDiffs(null) }
+  const nameHint = namesake ? `${namesake.name} is already on record. That's fine if this is a different person; the work email must be new.` : undefined
   const text = (k: Exclude<keyof Basics, 'joinDate'>, label: string, type = 'text', hint?: string) => (
     <Field id={k} label={label} hint={hint} error={errors[k]}>
       <Input id={k} type={type} value={basics[k]} onChange={(e) => setBasic(k)(e.target.value)} autoComplete="off"
@@ -81,7 +94,7 @@ export function NewEmployeeForm({ today, attributes, people }: { today: string; 
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
       <form className="min-w-0 space-y-4" onSubmit={(e) => { e.preventDefault(); save() }} noValidate>
         <FormSection title="Who" description="Their name, contact and start date.">
-          {text('name', 'Full name')}
+          {text('name', 'Full name', 'text', nameHint)}
           {text('email', 'Work email', 'email')}
           {text('title', 'Job title')}
           <Field id="joinDate" label="Start date" hint="Type YYYY-MM-DD or use the calendar" error={errors.joinDate}>

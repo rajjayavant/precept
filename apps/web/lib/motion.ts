@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, useSyncExternalStore, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
 
 function mediaStore(query: string) {
   return {
@@ -40,4 +40,26 @@ export function usePageVisible(): boolean {
     () => document.visibilityState === 'visible',
     () => true,
   )
+}
+
+/**
+ * FLIP animation for a reordered list: after each render, every item that moved slides from its old
+ * spot to its new one (200ms, the house easing). Positions are offsetTop, so page scroll doesn't count.
+ * Returns a ref callback to put on each item, keyed by a stable id.
+ */
+export function useFlipList(reduced: boolean) {
+  const nodes = useRef(new Map<string, HTMLElement>())
+  const last = useRef(new Map<string, number>())
+  useLayoutEffect(() => {
+    for (const [key, el] of nodes.current) {
+      const top = el.offsetTop
+      const before = last.current.get(key)
+      if (!reduced && before !== undefined && before !== top) {
+        el.animate([{ transform: `translateY(${before - top}px)` }, { transform: 'translateY(0)' }], { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' })
+      }
+      last.current.set(key, top)
+    }
+  })
+  // New callbacks each render make React detach and re-attach them; keep the last position across that.
+  return (key: string) => (el: HTMLElement | null) => { if (el) nodes.current.set(key, el); else nodes.current.delete(key) }
 }

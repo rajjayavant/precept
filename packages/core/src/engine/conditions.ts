@@ -84,8 +84,3 @@ export function conditionGroupRefs(condition: Condition | null): Id[] {
   if (!condition) return []
   return uniqueSorted(conditionLeaves(condition).filter(isInGroup).map((c) => c.inGroup))
 }
-
-/** True if the condition hand-picks people with `employeeIn` anywhere. */
-export function usesEmployeeIn(condition: Condition): boolean {
-  return conditionLeaves(condition).some(isEmployeeIn)
-}

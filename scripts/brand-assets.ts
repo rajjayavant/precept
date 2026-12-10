@@ -17,7 +17,7 @@ const SOURCES = {
   tile: src('Neon Gradient List Icon'), // logo mark on a dark tile (kept as a design source)
   mark: src('Three Stacked Gradient and Gray Pills'), // logo mark, transparent
   appIcon: src('Neon Gradient Menu Icon'), // app icon (squircle)
-  favicon: src('Coral and Gray Rounded Bars'), // favicon source
+  flatBars: src('Coral and Gray Rounded Bars'), // flat version of the mark; kept as a source, not used
   og: src('Neon Gradient Menu Glow'), // Open Graph background, empty left side
   banner: src('Neon Horizon in the Dark'), // GitHub social preview / README banner, empty top left
 }
@@ -78,9 +78,6 @@ const TEXT_BLOCK_HEIGHT = 250 // title + two tagline lines + footer, with margin
 
 // ── Icons ────────────────────────────────────────────────────────────────────────────────────────
 console.log('Icons')
-const faviconSquare = await png(await squared(await sharp(SOURCES.favicon).toBuffer(), 256, 0.94))
-const icoSizes = await Promise.all([16, 32, 48].map((s) => sharp(faviconSquare).resize(s, s, { kernel: 'lanczos3' }).png().toBuffer()))
-await save(join(PUBLIC, 'favicon.ico'), await pngToIco(icoSizes))
 
 const appIcon = await sharp(SOURCES.appIcon).toBuffer()
 await save(join(PUBLIC, 'apple-touch-icon.png'), await png(sharp(appIcon).resize(180, 180, { kernel: 'lanczos3' })))
@@ -94,6 +91,10 @@ const mark = await cleanMark(SOURCES.mark)
 const mark512 = await png(await squared(mark, 512, 0.9))
 await save(join(PUBLIC, 'brand/mark.png'), await png(sharp(mark512), true))
 await save(join(PUBLIC, 'brand/mark-256.png'), await png(sharp(mark512).resize(256, 256, { kernel: 'lanczos3' }), true))
+// The favicon is the same mark as the sidebar logo (public/icon.svg is its hand-drawn small-size twin).
+const faviconSquare = await png(await squared(mark, 256, 0.96))
+const icoSizes = await Promise.all([16, 32, 48].map((s) => sharp(faviconSquare).resize(s, s, { kernel: 'lanczos3' }).png().toBuffer()))
+await save(join(PUBLIC, 'favicon.ico'), await pngToIco(icoSizes))
 await save(join(ROOT, 'design/brand/mark-tile-512.png'), await png(sharp(SOURCES.tile).resize(512, 512, { kernel: 'lanczos3' }), true))
 
 // ── Social images ────────────────────────────────────────────────────────────────────────────────

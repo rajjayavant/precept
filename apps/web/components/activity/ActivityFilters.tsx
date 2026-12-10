@@ -36,7 +36,7 @@ export function ActivityFilters({ value, people, actors }: Props) {
         </Field>
         <div className="flex min-w-0 flex-col gap-1.5">
           <Label id="f-person-label" className="text-caption font-medium text-fg-2">Person</Label>
-          <EmployeeCombobox id="f-person" labelledBy="f-person-label" people={people} value={f.employeeId ? [f.employeeId] : []} noneLabel="Anyone"
+          <EmployeeCombobox id="f-person" labelledBy="f-person-label" people={people} value={f.employeeId ? [f.employeeId] : []} noneLabel="Anyone" allowNone
             onChange={(ids) => set({ employeeId: ids[0] })} />
         </div>
         <Field id="f-actor" label="Changed by">

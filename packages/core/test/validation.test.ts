@@ -71,8 +71,8 @@ describe('validateRule', () => {
     expect(fields({ policyId: 'pol_vacation_senior', priority: 10 })).toEqual(['priority'])
   })
 
-  test('an override must name employees with employeeIn', () => {
-    expect(fields({ isOverride: true })).toEqual(['condition'])
+  test('an override can use any condition, not only named people', () => {
+    expect(fields({ isOverride: true })).toEqual([])
     expect(fields({ isOverride: true, condition: { all: [{ employeeIn: ['emp_tom'] }, leaf('workCountry', 'eq', 'US')] } })).toEqual([])
   })
 })

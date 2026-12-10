@@ -1,7 +1,6 @@
 import type { Dataset, Rule } from '../types/domain'
 import type { ValidationError } from '../types/engine'
 import { isISODate, rangesOverlap } from '../lib/dates'
-import { usesEmployeeIn } from '../engine/conditions'
 import { findCategory, findPolicy } from '../engine/records'
 import { validateCondition } from './condition'
 
@@ -41,10 +40,6 @@ export function validateRule(data: Dataset, rule: Rule): ValidationError[] {
       const tier = rule.isOverride ? 'overrides' : 'rules'
       add('priority', `Priority ${rule.priority} is already used by "${clash.name}" among ${category.label} ${tier} on overlapping dates`)
     }
-  }
-
-  if (rule.isOverride && !usesEmployeeIn(rule.condition)) {
-    add('condition', 'A manual override must name the employees it applies to (employeeIn)')
   }
   return errors
 }

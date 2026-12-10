@@ -1,8 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
   <title>Precept</title>
-  <!-- Three stacked rules; the top one (the match that wins) is longer and lit. Drawn on a
-       16-unit grid so every edge lands on a whole pixel at 16px. Graphite reads on light and dark. -->
-  <rect x="1" y="2" width="14" height="3" rx="1.5" fill="#ff6363"/>
-  <rect x="2" y="7" width="11" height="3" rx="1.5" fill="#6b6f75"/>
-  <rect x="2" y="12" width="11" height="3" rx="1.5" fill="#6b6f75"/>
+  <!-- The sidebar logo (public/brand/mark.png) redrawn for small sizes: three left-aligned rules, the
+       top one longer and lit red to blue. Colours sampled from the mark; edges on whole pixels at 16px. -->
+  <defs>
+    <linearGradient id="lit" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fa5458"/>
+      <stop offset="0.5" stop-color="#9923cb"/>
+      <stop offset="1" stop-color="#2f15ec"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="2" width="14" height="3" rx="1.5" fill="url(#lit)"/>
+  <rect x="1" y="7" width="11" height="3" rx="1.5" fill="#606164"/>
+  <rect x="1" y="12" width="11" height="3" rx="1.5" fill="#606164"/>
 </svg>

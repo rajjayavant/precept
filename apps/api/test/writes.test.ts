@@ -124,6 +124,28 @@ describe('write path', () => {
     expect((await call('POST', '/employees', { employee })).status).toBe(409)
   })
 
+  test('onboarding checks for duplicates by email, and allows two people with the same name', async () => {
+    const { call } = await testApp()
+    const employee = {
+      employeeId: 'emp_ola', validFrom: '2026-12-10', name: 'Ola Nordmann', email: 'ola@foresight.example', joinDate: '2026-12-10',
+      status: 'active', title: 'Analyst', level: 'IC2', department: 'Finance', employmentType: 'full_time', payType: 'salaried',
+      legalEntity: 'Foresight Inc.', managerId: null, workCountry: 'US', workState: 'IL', workCity: 'Chicago',
+      workArrangement: 'onsite', homeCountry: 'US', homeState: 'IL',
+    }
+    expect((await call('POST', '/employees', { employee })).status).toBe(201)
+
+    const again = await call<{ error: { message: string; details: { field: string }[] } }>('POST', '/employees', { employee: { ...employee, employeeId: 'emp_ola_2', email: 'OLA@foresight.example' } })
+    expect(again.status).toBe(409)
+    expect(again.body.error.message).toBe('Ola Nordmann already exists, with the email ola@foresight.example. Edit their record instead of adding them again.')
+    expect(again.body.error.details[0]?.field).toBe('email')
+
+    const taken = await call<{ error: { message: string } }>('POST', '/employees', { employee: { ...employee, employeeId: 'emp_kari', name: 'Kari Nordmann' } })
+    expect(taken.body.error.message).toBe('The email ola@foresight.example already belongs to Ola Nordmann. Each employee needs their own work email.')
+
+    const namesake = await call('POST', '/employees', { employee: { ...employee, employeeId: 'emp_ola_2', email: 'ola.n@foresight.example' } })
+    expect(namesake.status).toBe(201)
+  })
+
   test('group picks go through the same write path', async () => {
     const { call } = await testApp()
     const res = await call<WriteResult>('POST', '/groups/pilot-program/picks', { include: ['emp_tom'], effectiveFrom: '2026-12-10' })

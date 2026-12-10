@@ -2,14 +2,16 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { Keycap } from '@/components/brand/Keycap'
 import { Button } from '@/components/ui/button'
+import { useFlipList, usePrefersReducedMotion } from '@/lib/motion'
 import type { RuleView } from '@/lib/types'
 
 interface Props { rules: RuleView[]; onMove: (from: number, to: number) => void }
 
 const focusLater = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus())
 
-/** Reorder mode: Move up / Move down buttons on every row (Alt+↑/↓ also works). Drag is not required. */
+/** Reorder mode: Move up / Move down buttons on every row (Alt+↑/↓ also works). Drag is not required. Moves slide into place. */
 export function ReorderList({ rules, onMove }: Props) {
+  const flip = useFlipList(usePrefersReducedMotion())
   const move = (i: number, to: number, button: 'up' | 'down') => {
     if (to < 0 || to >= rules.length) return
     const key = rules[i]?.ruleKey
@@ -21,7 +23,7 @@ export function ReorderList({ rules, onMove }: Props) {
   return (
     <ol className="space-y-2" aria-label="New order, highest priority first">
       {rules.map((r, i) => (
-        <li key={r.ruleKey} className="flex items-center gap-3 rounded-xl border border-blue/40 bg-surface-2 p-3"
+        <li key={r.ruleKey} ref={flip(r.ruleKey)} className="relative flex items-center gap-3 rounded-xl border border-blue/40 bg-surface-2 p-3"
           onKeyDown={(e) => {
             if (!e.altKey) return
             if (e.key === 'ArrowUp') { e.preventDefault(); move(i, i - 1, 'up') }

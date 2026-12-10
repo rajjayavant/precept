@@ -10,7 +10,8 @@ import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api'
 import { errorMessage, fieldErrors } from '@/lib/errors'
 import { savedMessage } from '@/lib/saved'
-import type { CategoryView, RuleInput, RuleVersionView } from '@/lib/types'
+import { lowestFreePriority } from '@/lib/priority'
+import type { CategoryView, RuleCategoryView, RuleInput, RuleVersionView } from '@/lib/types'
 import { fromCondition, newAttributeRow, toCondition, type Meta } from './model'
 import { RuleWho, type WhoState } from './RuleWho'
 import { WhatSection } from './WhatSection'
@@ -18,7 +19,15 @@ import { WhenSection, type WhenValues } from './WhenSection'
 
 const FIELDS = ['name', 'policyId', 'priority', 'validFrom', 'validTo', 'effect']
 
-interface Props { today: string; categories: CategoryView[]; meta: Meta; /** The current version, when editing. */ existing?: RuleVersionView }
+interface Props {
+  today: string; categories: CategoryView[]; meta: Meta
+  /** Existing rules by category, to suggest a free priority. */
+  rules: RuleCategoryView[]
+  /** Category to start with (from ?category= on the rules page). */
+  initialCategory?: string
+  /** The version being edited (the current one, or the open draft). */
+  existing?: RuleVersionView
+}
 
 function initialWho(r?: RuleVersionView): WhoState {
   if (!r) return { mode: 'all', rows: [newAttributeRow()], keptText: null }
@@ -27,16 +36,23 @@ function initialWho(r?: RuleVersionView): WhoState {
 }
 
 /** New rule, or a new version of an existing one. Preview impact (as a draft), then save. */
-export function RuleBuilder({ today, categories, meta, existing }: Props) {
+export function RuleBuilder({ today, categories, meta, rules, initialCategory, existing }: Props) {
   const router = useRouter()
-  const startCategory = existing ? categories.find((c) => c.policies.some((p) => p.policyId === existing.policyId)) : categories[0]
+  const startCategory = existing
+    ? categories.find((c) => c.policies.some((p) => p.policyId === existing.policyId))
+    : categories.find((c) => c.categoryKey === initialCategory) ?? categories[0]
   const [categoryKey, setCategoryKey] = useState(startCategory?.categoryKey ?? '')
   const category = categories.find((c) => c.categoryKey === categoryKey)
   const [policyId, setPolicyId] = useState(existing?.policyId ?? category?.policies[0]?.policyId ?? '')
   const [effect, setEffect] = useState<Rule['effect']>(existing?.effect ?? 'include')
+  const freePriority = (key: string, isOverride: boolean) => String(lowestFreePriority(rules, key, isOverride, existing?.ruleKey))
+  const isDraft = existing?.status === 'draft'
   const [when, setWhen] = useState<WhenValues>({
-    name: existing?.name ?? '', priority: String(existing?.priority ?? 50), validFrom: today, validTo: existing?.validTo ?? '', isOverride: existing?.isOverride ?? false,
+    name: existing?.name ?? '', priority: existing ? String(existing.priority) : freePriority(startCategory?.categoryKey ?? '', false),
+    validFrom: isDraft && existing.validFrom > today ? existing.validFrom : today, validTo: existing?.validTo ?? '', isOverride: existing?.isOverride ?? false,
   })
+  // A new rule follows the suggested priority until someone types their own.
+  const [priorityTyped, setPriorityTyped] = useState(!!existing)
   const [who, setWho] = useState(initialWho(existing))
   const [diffs, setDiffs] = useState<AssignmentDiff[] | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -83,10 +99,20 @@ export function RuleBuilder({ today, categories, meta, existing }: Props) {
   return (
     <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); save('active') }}>
       <WhatSection categories={categories} categoryKey={categoryKey} policyId={policyId} effect={effect} errors={errors}
-        onCategory={(k) => { const c = categories.find((x) => x.categoryKey === k); setCategoryKey(k); setPolicyId(c?.policies[0]?.policyId ?? ''); if (c?.limit === 'one') setEffect('include'); touch() }}
+        onCategory={(k) => {
+          const c = categories.find((x) => x.categoryKey === k)
+          setCategoryKey(k); setPolicyId(c?.policies.find((p) => p.active)?.policyId ?? ''); if (c?.limit === 'one') setEffect('include')
+          if (!priorityTyped) setWhen({ ...when, priority: freePriority(k, when.isOverride) })
+          touch()
+        }}
         onPolicy={(p) => { setPolicyId(p); touch() }} onEffect={(e) => { setEffect(e); touch() }} />
       <RuleWho value={who} onChange={(v) => { setWho(v); touch() }} meta={meta} error={errors.condition} />
-      <WhenSection v={when} errors={errors} editing={!!existing} onChange={(p) => { setWhen({ ...when, ...p }); touch() }} />
+      <WhenSection v={when} errors={errors} editing={!!existing && !isDraft} onChange={(p) => {
+        const next = { ...when, ...p }
+        if (p.priority !== undefined) setPriorityTyped(true)
+        else if (p.isOverride !== undefined && !priorityTyped) next.priority = freePriority(categoryKey, next.isOverride)
+        setWhen(next); touch()
+      }} />
       <LiveStatus message={status} errors={Object.values(errors)} />
       {diffs && (
         <section aria-labelledby="impact-title" className="rounded-xl border bg-surface-1 p-4 sm:p-5">
@@ -97,7 +123,7 @@ export function RuleBuilder({ today, categories, meta, existing }: Props) {
       <ActionBar note={category ? `${category.label} · ${category.limit === 'one' ? 'one per employee' : 'can have many'}` : undefined}>
         <Button type="button" variant="ghost" disabled={busy} onClick={preview}>Preview impact</Button>
         <Button type="button" variant="ghost" disabled={busy} onClick={() => save('draft')}>Save as draft</Button>
-        <Button type="submit" disabled={busy}>{existing ? 'Save new version' : 'Activate rule'}</Button>
+        <Button type="submit" disabled={busy}>{existing && !isDraft ? 'Save new version' : 'Activate rule'}</Button>
       </ActionBar>
     </form>
   )

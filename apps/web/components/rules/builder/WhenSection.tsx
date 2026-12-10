@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input'
 export interface WhenValues { name: string; priority: string; validFrom: string; validTo: string; isOverride: boolean }
 
 export function WhenSection({ v, errors, onChange, editing }: { v: WhenValues; errors: Record<string, string>; onChange: (patch: Partial<WhenValues>) => void; editing?: boolean }) {
-  const pHint = 'Lower numbers win when several rules match.'
+  const pHint = 'Lower numbers win when several rules match. Filled in with the lowest free number in this category.'
   return (
     <FormSection title="When and priority" description="Name the rule, choose when it applies and how it ranks.">
       <Field id="name" label="Rule name" error={errors.name} hint="For example: Engineers get Notion AI" className="sm:col-span-2">
@@ -22,7 +22,7 @@ export function WhenSection({ v, errors, onChange, editing }: { v: WhenValues; e
             className="size-4.5 accent-[var(--accent-red)]" aria-describedby="isOverride-hint" />
           Manual override
         </label>
-        <p id="isOverride-hint" className="text-caption text-fg-muted">Beats every normal rule. Must name specific people.</p>
+        <p id="isOverride-hint" className="text-caption text-fg-muted">Beats every normal rule in this category.</p>
       </div>
       <Field id="validFrom" label={editing ? 'Effective from' : 'Starts'} hint={editing ? 'The new version applies from this date. Earlier dates keep the current one.' : undefined} error={errors.validFrom}>
         <DateInput id="validFrom" value={v.validFrom} onChange={(validFrom) => onChange({ validFrom })} invalid={!!errors.validFrom} describedBy={describedBy('validFrom', errors.validFrom, editing ? 'hint' : undefined)} />

@@ -17,10 +17,12 @@ interface Props {
   invalid?: boolean
   /** id of the visible label; the name becomes label + current value. */
   labelledBy?: string
+  /** Single mode: offer `noneLabel` as the first choice, to clear the selection (e.g. "No manager"). */
+  allowNone?: boolean
 }
 
 /** Searchable person picker. Single (manager) or multiple (specific people). */
-export function EmployeeCombobox({ id, people, value, onChange, multiple, noneLabel = 'Nobody', describedBy, invalid, labelledBy }: Props) {
+export function EmployeeCombobox({ id, people, value, onChange, multiple, noneLabel = 'Nobody', describedBy, invalid, labelledBy, allowNone }: Props) {
   const [open, setOpen] = useState(false)
   const name = (pid: string) => people.find((p) => p.employeeId === pid)?.name ?? pid
   const toggle = (pid: string) => {
@@ -44,6 +46,15 @@ export function EmployeeCombobox({ id, people, value, onChange, multiple, noneLa
             <CommandInput placeholder="Type a name…" />
             <CommandList>
               <CommandEmpty>No one by that name.</CommandEmpty>
+              {allowNone && !multiple && (
+                <CommandGroup>
+                  <CommandItem value={`__none__ ${noneLabel}`} onSelect={() => { onChange([]); setOpen(false) }} className="min-h-9">
+                    <Check aria-hidden className={value.length === 0 ? 'opacity-100' : 'opacity-0'} />
+                    <span className="flex-1 text-fg-2">{noneLabel}</span>
+                    <span className="sr-only">{value.length === 0 ? ', selected' : ''}</span>
+                  </CommandItem>
+                </CommandGroup>
+              )}
               <CommandGroup>
                 {people.map((p) => (
                   <CommandItem key={p.employeeId} value={p.name} onSelect={() => toggle(p.employeeId)} className="min-h-9">

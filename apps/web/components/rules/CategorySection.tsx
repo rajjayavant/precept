@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import Link from 'next/link'
 import { EmptyState } from '@/components/brand/EmptyState'
 import { Badge } from '@/components/ui/badge'
@@ -11,12 +12,16 @@ export function CategorySection({ category, today, names }: { category: RuleCate
   const overrides = category.rules.filter((r) => r.isOverride)
   const rules = category.rules.filter((r) => !r.isOverride)
   const headingId = `cat-${category.categoryKey.replace(/\W/g, '-')}`
+  const newRuleHref = `/rules/new?category=${encodeURIComponent(category.categoryKey)}`
   return (
     <section aria-labelledby={headingId} className="rounded-xl border bg-canvas p-3 sm:p-4">
       <div className="flex flex-wrap items-center gap-2">
         <h2 id={headingId} className="text-section">{category.label}</h2>
         <Badge variant="outline">{category.limit === 'one' ? 'One per employee' : 'Can have many'}</Badge>
         {category.required && <Badge variant="outline">Required</Badge>}
+        <Button asChild variant="ghost" size="sm" className="ml-auto">
+          <Link href={newRuleHref} aria-label={`Add rule to ${category.label}`}><Plus aria-hidden />Add rule</Link>
+        </Button>
       </div>
       <p className="mt-1 text-caption text-fg-2">
         {category.limit === 'one'
@@ -26,7 +31,7 @@ export function CategorySection({ category, today, names }: { category: RuleCate
       {category.rules.length === 0 ? (
         <div className="mt-3">
           <EmptyState title="No rules yet" body={category.defaultPolicy ? `Everyone gets ${category.defaultPolicy.name}.` : 'No one gets a policy here yet.'}
-            action={<Button asChild variant="secondary" size="sm"><Link href="/rules/new">Add a rule</Link></Button>} />
+            action={<Button asChild variant="secondary" size="sm"><Link href={newRuleHref}>Add a rule</Link></Button>} />
         </div>
       ) : (
         <div className="mt-3 space-y-3">

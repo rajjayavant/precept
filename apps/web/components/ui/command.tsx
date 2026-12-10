@@ -73,7 +73,8 @@ function CommandInput({
       <CommandPrimitive.Input
         data-slot="command-input"
         className={cn(
-          "flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+          // The caret marks focus here (the input is the only thing focused in a palette or picker), so no ring or glow.
+          "flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground focus-visible:outline-none! focus-visible:shadow-none! disabled:cursor-not-allowed disabled:opacity-50",
           className
         )}
         {...props}
