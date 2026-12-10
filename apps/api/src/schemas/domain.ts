@@ -1,5 +1,5 @@
 // zod schemas mirroring the core domain types. Output types are checked against core below.
-import type { Condition, Employee, Group, Rule } from '@hr/core'
+import type { Condition, Employee, Group, Policy, Rule } from '@hr/core'
 import { z } from 'zod'
 import { id, isoDate } from './common'
 
@@ -82,3 +82,16 @@ export const groupInputSchema = z.strictObject({ groupId: groupId.optional(), ..
 type Equal<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
 const checks: [Equal<z.output<typeof employeeSchema>, Employee>, Equal<z.output<typeof ruleSchema>, Rule>, Equal<z.output<typeof groupSchema>, Group>] = [true, true, true]
 void checks
+
+const settingValue = z.union([z.string(), z.number(), z.boolean(), z.null()])
+export const policyFields = {
+  categoryKey: id, name: z.string().trim().min(1).max(120), description: z.string().max(1000).nullable().default(null),
+  settings: z.record(z.string().min(1).max(60), settingValue).default({}), active: z.boolean().default(true),
+}
+export const policySchema = z.strictObject({ policyId: id, ...policyFields })
+export const policyPatchSchema = z.strictObject({
+  name: policyFields.name.optional(), description: z.string().max(1000).nullable().optional(),
+  settings: z.record(z.string().min(1).max(60), settingValue).optional(), active: z.boolean().optional(),
+})
+const _policy: z.ZodType<Policy> = policySchema
+void _policy

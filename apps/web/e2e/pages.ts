@@ -11,6 +11,7 @@ export const PAGES = [
   { name: 'rule-new', path: '/rules/new' },
   { name: 'rule-edit', path: '/rules/senior_vacation/edit' },
   { name: 'activity', path: '/activity' },
+  { name: 'settings-policies', path: '/settings/policies' },
   { name: 'activity-filtered', path: '/activity?employeeId=emp_priya&objectType=employee' },
   { name: 'activity-change', path: '/activity/chg_seed_root' },
   { name: 'groups', path: '/groups' },

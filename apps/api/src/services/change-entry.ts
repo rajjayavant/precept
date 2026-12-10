@@ -42,6 +42,17 @@ function describe(before: Dataset, after: Dataset, change: Change): Described {
       const draft = before.rules.find((r) => r.ruleKey === change.ruleKey && r.status === 'draft') ?? null
       return { objectType: 'rule', objectId: change.ruleKey, action: 'ended', before: draft, after: null, note: 'Draft discarded' }
     }
+    case 'policy_saved': {
+      const previous = before.policies.find((p) => p.policyId === change.policy.policyId) ?? null
+      return { objectType: 'policy', objectId: change.policy.policyId, action: previous ? 'updated' : 'created', before: previous, after: change.policy, note }
+    }
+    case 'category_updated': {
+      const pick = (d: Dataset) => {
+        const c = d.categories.find((x) => x.categoryKey === change.categoryKey)
+        return c ? { categoryKey: c.categoryKey, label: c.label, defaultPolicyId: c.defaultPolicyId, required: c.required } : null
+      }
+      return { objectType: 'policy', objectId: `category:${change.categoryKey}`, action: 'updated', before: pick(before), after: pick(after), note }
+    }
     case 'group_saved': {
       const previous = before.groups.filter((g) => g.groupId === change.group.groupId).sort((a, b) => (a.validFrom < b.validFrom ? 1 : -1))[0] ?? null
       return { objectType: 'group', objectId: change.group.groupId, action: previous ? 'updated' : 'created', before: previous, after: change.group, note }

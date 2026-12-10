@@ -27,4 +27,5 @@ export { validateGroup } from './validation/groups'
 export { conditionGroupRefs } from './engine/conditions'
 export { ruleVersionId } from './engine/rule-ids'
 export { validateReorder } from './engine/reorder'
+export { validateCategoryUpdate, validatePolicy } from './validation/policies'
 

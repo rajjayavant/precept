@@ -1,5 +1,5 @@
 'use client'
-import { ArrowRight, BookOpen, History, Plus, ScrollText, SunMoon, User, Users, UsersRound } from 'lucide-react'
+import { ArrowRight, BookOpen, History, Plus, Settings, ScrollText, SunMoon, User, Users, UsersRound } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Dialog as D } from 'radix-ui'
@@ -67,6 +67,8 @@ export function CommandPalette({ people, groups }: { people: Person[]; groups: N
                 <Row value="Go to rules" icon={<BookOpen className="size-4" />} hint={enter} onSelect={() => go('/rules')}>Go to rules</Row>
                 <Row value="Go to groups" icon={<UsersRound className="size-4" />} hint={enter} onSelect={() => go('/groups')}>Go to groups</Row>
                 <Row value="Go to activity log changes history" icon={<History className="size-4" />} hint={enter} onSelect={() => go('/activity')}>Go to activity</Row>
+                <Row value="Go to policies settings setup checklist defaults" icon={<Settings className="size-4" />} hint={enter} onSelect={() => go('/settings/policies')}>Go to policies and setup</Row>
+                <Row value="New policy" icon={<Plus className="size-4" />} hint={enter} onSelect={() => go('/settings/policies')}>New policy</Row>
                 <Row value="Run the daily update" icon={<History className="size-4" />} hint={enter} onSelect={() => go('/activity')}>Run the daily update</Row>
                 <Row value="Toggle theme" icon={<SunMoon className="size-4" />} hint={enter}
                   onSelect={() => run(() => setTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light'))}>Switch theme</Row>

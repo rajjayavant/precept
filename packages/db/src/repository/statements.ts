@@ -50,6 +50,11 @@ export const statements = {
     sql: 'UPDATE policy_categories SET default_policy_id = ? WHERE category_key = ?', params: [policyId, categoryKey],
   }),
   insertPolicy: (p: Policy) => insert('policies', policyToRow(p)),
+  updatePolicy: (p: Policy) => updateByKey('policies', policyToRow(p), ['policy_id']),
+  /** Default and required only (the label, limit and order are fixed by the setup). */
+  updateCategory: (c: PolicyCategory): SqlStatement => ({
+    sql: 'UPDATE policy_categories SET default_policy_id = ?, required = ? WHERE category_key = ?', params: [c.defaultPolicyId, c.required ? 1 : 0, c.categoryKey],
+  }),
 
   insertRule: (r: Rule, categoryKey: string) => insert('rules', ruleToRow(r, categoryKey)),
   updateRule: (r: Rule, categoryKey: string) => updateByKey('rules', ruleToRow(r, categoryKey), ['rule_id']),

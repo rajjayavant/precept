@@ -1,4 +1,4 @@
-import type { Assignment, Employee, Group, ISODate, Id, Rule } from './domain'
+import type { Assignment, Employee, Group, ISODate, Id, Policy, Rule } from './domain'
 
 export interface EmployeeFacts { employee: Employee; date: ISODate; values: Record<string, unknown> }
 
@@ -54,6 +54,10 @@ export type Change =
    * Every rule whose priority changes gets a new version from effectiveFrom, spaced 10, 20, 30...
    */
   | { type: 'rules_reordered'; categoryKey: string; isOverride: boolean; order: Id[]; effectiveFrom: ISODate; actorId?: Id; at?: string }
+  /** Create a policy or update its name, description, settings or active flag. */
+  | { type: 'policy_saved'; policy: Policy; effectiveFrom: ISODate }
+  /** Change a category's default policy or whether it is required. */
+  | { type: 'category_updated'; categoryKey: string; defaultPolicyId: Id | null; required: boolean; effectiveFrom: ISODate }
   | { type: 'group_saved'; group: Group; include?: Id[]; exclude?: Id[]; actorId?: Id }
   | { type: 'group_picks_changed'; groupId: Id; include: Id[]; exclude: Id[]; remove: Id[]; effectiveFrom: ISODate; actorId: Id }
 

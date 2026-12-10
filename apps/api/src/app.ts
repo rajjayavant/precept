@@ -3,7 +3,8 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { handleError, handleNotFound } from './lib/errors'
-import { categoryRoutes } from './routes/policies'
+import { categoryRoutes, policyRoutes } from './routes/policies'
+import { setupRoutes } from './routes/setup'
 import { changeRoutes } from './routes/changes'
 import { employeeRoutes } from './routes/employees'
 import { groupRoutes } from './routes/groups'
@@ -32,6 +33,8 @@ export function createApp(deps: AppDeps, services = createServices(deps)): Hono 
     .route('/resolve', resolveRoutes(s))
     .route('/preview', previewRoutes(s))
     .route('/categories', categoryRoutes(s))
+    .route('/policies', policyRoutes(s))
+    .route('/setup', setupRoutes(s))
     .route('/rules', ruleRoutes(s))
     .route('/groups', groupRoutes(s))
     .route('/changes', changeRoutes(s))

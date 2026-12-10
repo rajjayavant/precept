@@ -72,6 +72,24 @@ test('axe: reorder mode with a preview', async ({ page }, info) => {
   await audit(page, `${info.project.name} reorder`)
 })
 
+test('axe: category default dialog with a preview', async ({ page }, info) => {
+  await page.goto('/settings/policies')
+  await page.getByRole('button', { name: 'Change default and required for Vacation' }).click()
+  await page.getByLabel('Default policy').click()
+  await page.getByRole('option', { name: 'Senior Vacation' }).click()
+  await page.getByRole('button', { name: 'Preview impact' }).click()
+  await expect(page.getByText('Preview ready')).toBeVisible()
+  await audit(page, `${info.project.name} category-default`)
+})
+
+test('axe: new policy dialog with the settings editor', async ({ page }, info) => {
+  await page.goto('/settings/policies')
+  await page.getByRole('button', { name: 'New policy' }).first().click()
+  await page.getByRole('button', { name: 'Add setting' }).click()
+  await expect(page.getByLabel('Setting 2: name')).toBeVisible()
+  await audit(page, `${info.project.name} new-policy`)
+})
+
 test('skip link is the first focusable element', async ({ page }) => {
   await page.goto('/employees')
   await page.keyboard.press('Tab')

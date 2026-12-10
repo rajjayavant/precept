@@ -2,7 +2,7 @@
 import type { AssignmentDiff, Change, ChangeLogEntry, Employee, EmployeeChanges, Explanation, Group, ResolveResult, Rule } from '@hr/core'
 import type {
   ApiErrorBody, AttributeMeta, CategoryView, EmployeeDetail, EmployeeListItem, GroupDetail, GroupMember, GroupView, OperatorMeta, Person,
-  ActivityFilter, ActivityPage, ChangeDetail, DailyRunResult, JobRun, RuleCategoryView, RuleInput, RuleVersionView, StoredAssignment, WriteResult,
+  ActivityFilter, ActivityPage, PolicyInput, PolicyPatch, SetupStatus, ChangeDetail, DailyRunResult, JobRun, RuleCategoryView, RuleInput, RuleVersionView, StoredAssignment, WriteResult,
 } from './types'
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8787'
@@ -47,6 +47,11 @@ export const api = {
   },
   change: (changeId: string) => request<ChangeDetail>(`/changes/${enc(changeId)}`),
   users: () => request<{ userId: string; name: string; role: string }[]>('/meta/users'),
+  createPolicy: (policy: PolicyInput) => request<WriteResult>('/policies', { method: 'POST', body: { policy } }),
+  updatePolicy: (policyId: string, patch: PolicyPatch) => request<WriteResult>(`/policies/${enc(policyId)}`, { method: 'PATCH', body: patch }),
+  updateCategory: (categoryKey: string, patch: { defaultPolicyId: string | null; required: boolean }) =>
+    request<WriteResult>(`/categories/${enc(categoryKey)}`, { method: 'PATCH', body: patch }),
+  setupStatus: () => request<SetupStatus>('/setup/status'),
   jobRuns: () => request<JobRun[]>('/jobs/daily'),
   runDailyJob: () => request<DailyRunResult>('/jobs/daily/run', { method: 'POST', body: {} }),
   categories: () => request<CategoryView[]>('/categories'),

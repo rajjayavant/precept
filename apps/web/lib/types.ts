@@ -58,3 +58,14 @@ export interface JobRun {
   status: 'running' | 'succeeded' | 'failed'; triggersFound: number; employeesSynced: number; error: string | null
 }
 export interface DailyRunResult { run: JobRun | null; skipped: boolean; changeId: string | null }
+
+// Setup checklist
+export interface SetupCheck { key: 'defaults' | 'coverage' | 'policies_used' | 'daily_update'; ok: boolean; title: string; detail: string }
+export interface SetupStatus {
+  date: string; ok: boolean; checks: SetupCheck[]
+  categoriesWithoutDefault: { categoryKey: string; label: string }[]
+  peopleMissingPolicies: { employeeId: string; name: string; categories: string[] }[]
+  unusedPolicies: { policyId: string; name: string; categoryKey: string }[]
+}
+export type PolicyInput = Omit<Policy, 'policyId'>
+export type PolicyPatch = Partial<Pick<Policy, 'name' | 'description' | 'settings' | 'active'>>

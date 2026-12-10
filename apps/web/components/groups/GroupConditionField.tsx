@@ -14,10 +14,10 @@ export function GroupConditionField({ value, onChange, meta, error }: Props) {
     <section aria-labelledby="who-title" className="rounded-xl border bg-surface-1 p-4 sm:p-5">
       <h2 id="who-title" className="text-section">Who&apos;s in</h2>
       <p className="mt-0.5 mb-4 text-caption text-fg-muted">People can join by matching conditions, by being picked by hand, or both.</p>
-      <ToggleGroup type="single" variant="outline" value={value.enabled ? 'condition' : 'picked'} aria-label="How members are decided" className="mb-4 justify-start"
+      <ToggleGroup type="single" variant="outline" value={value.enabled ? 'condition' : 'picked'} aria-label="How members are decided" className="mb-4 w-full max-w-full justify-start sm:w-fit"
         onValueChange={(v) => v && onChange({ ...value, enabled: v === 'condition' })}>
-        <ToggleGroupItem value="picked" className="h-8 px-3 data-[state=on]:border-blue data-[state=on]:bg-blue/12 data-[state=on]:text-fg">Hand-picked only</ToggleGroupItem>
-        <ToggleGroupItem value="condition" className="h-8 px-3 data-[state=on]:border-blue data-[state=on]:bg-blue/12 data-[state=on]:text-fg">People who match conditions</ToggleGroupItem>
+        <ToggleGroupItem value="picked" className="h-auto min-h-8 flex-1 px-3 py-1 whitespace-normal sm:flex-none data-[state=on]:border-blue data-[state=on]:bg-blue/12 data-[state=on]:text-fg">Hand-picked only</ToggleGroupItem>
+        <ToggleGroupItem value="condition" className="h-auto min-h-8 flex-1 px-3 py-1 whitespace-normal sm:flex-none data-[state=on]:border-blue data-[state=on]:bg-blue/12 data-[state=on]:text-fg">People who match conditions</ToggleGroupItem>
       </ToggleGroup>
       {value.enabled && value.keptText !== null && (
         <div className="rounded-lg border bg-canvas p-3">

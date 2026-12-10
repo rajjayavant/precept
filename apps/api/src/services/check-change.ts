@@ -1,5 +1,5 @@
 // Everything that must hold before a change is previewed or saved. Throws the API error.
-import { applyChange, validateGroup, validateReorder, validateRule, type Change, type Dataset } from '@hr/core'
+import { applyChange, validateCategoryUpdate, validateGroup, validatePolicy, validateReorder, validateRule, type Change, type Dataset } from '@hr/core'
 import { badRequest, conflict, notFound } from '../lib/errors'
 
 const hasEmployee = (data: Dataset, id: string) => data.employees.some((e) => e.employeeId === id)
@@ -40,6 +40,16 @@ export function checkChange(data: Dataset, change: Change): Dataset {
       if (errors.length) throw badRequest('The group is not valid', errors)
       const unknown = [...(change.include ?? []), ...(change.exclude ?? [])].filter((id) => !hasEmployee(data, id))
       if (unknown.length) throw badRequest('Unknown employees', unknown.map((id) => ({ field: 'employeeId', message: `Employee "${id}" does not exist` })))
+      break
+    }
+    case 'policy_saved': {
+      const errors = validatePolicy(data, change.policy)
+      if (errors.length) throw badRequest('The policy is not valid', errors)
+      break
+    }
+    case 'category_updated': {
+      const errors = validateCategoryUpdate(data, change)
+      if (errors.length) throw badRequest('The category change is not valid', errors)
       break
     }
     case 'group_picks_changed': {

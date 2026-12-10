@@ -1,5 +1,5 @@
 'use client'
-import { BookOpen, History, Search, Users, UsersRound } from 'lucide-react'
+import { BookOpen, History, Search, Settings, Users, UsersRound } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LogoMark } from '@/components/brand/LogoMark'
@@ -56,6 +56,18 @@ export function AppSidebar() {
         </nav>
       </SidebarContent>
       <SidebarFooter className="gap-1 px-2 pb-3">
+        <nav aria-label="Settings">
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={path.startsWith('/settings')} tooltip="Policies and setup" className={ACTIVE}>
+                <Link href="/settings/policies" onClick={close} aria-current={path.startsWith('/settings') ? 'page' : undefined}>
+                  <Settings aria-hidden />
+                  <span>Policies and setup</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </nav>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton tooltip="Search (⌘K)" className="h-9 text-fg-2 hover:bg-surface-2 hover:text-fg" onClick={() => { close(); setOpen(true) }}>

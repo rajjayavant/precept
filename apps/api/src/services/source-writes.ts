@@ -45,5 +45,11 @@ export function sourceStatements(before: Dataset, after: Dataset): SqlStatement[
   updates.push(...picks.updated.map((p) => (emptied(p) ? st.deletePick(p) : st.updatePick(p))))
   inserts.push(...picks.inserted.map(st.insertPick))
 
-  return [...deletes, ...updates, ...inserts]
+  // Policies are inserted before category updates could point a default at them.
+  const policies = diff(before.policies, after.policies, (p) => p.policyId)
+  const policyWrites = [...policies.inserted.map(st.insertPolicy), ...policies.updated.map(st.updatePolicy)]
+  const categories = diff(before.categories, after.categories, (c) => c.categoryKey)
+  updates.push(...categories.updated.map(st.updateCategory))
+
+  return [...deletes, ...policyWrites, ...updates, ...inserts]
 }
