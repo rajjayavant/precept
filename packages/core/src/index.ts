@@ -1,12 +1,23 @@
-// Pure domain logic. No Cloudflare, Next.js or DB imports belong here:
-// this package must run unchanged in Workers, Bun, Node and the browser.
+// Public API of @hr/core. Re-exports only.
+export type * from './types/domain'
+export type * from './types/condition'
+export type * from './types/engine'
 
-export interface EmployeeName {
-  first_name: string;
-  last_name: string;
-}
+export { ATTRIBUTES, LEVELS, attributeDefinition } from './config/attributes'
+export type { AttributeContext, AttributeDefinition, AttributeType } from './config/attributes'
+export { OPERATORS } from './config/operators'
+export type { OperatorDefinition } from './config/operators'
+export { STANDARD_CATEGORIES } from './config/categories'
 
-/** Display name for an employee, e.g. "Ada Lovelace". */
-export function fullName(e: EmployeeName): string {
-  return `${e.first_name} ${e.last_name}`.trim();
-}
+export { resolve, resolveAll } from './engine/resolve'
+export { explain } from './engine/explain'
+export { groupMembersOn } from './engine/groups'
+export { applyChange } from './engine/changes'
+export { impactedEmployees, effectiveDateOf } from './engine/impact'
+export { preview } from './engine/preview'
+export { planAssignmentWrites } from './engine/assignments'
+export { findTimeTriggers } from './engine/triggers'
+export { validateRule } from './validation/rules'
+export { validateGroup } from './validation/groups'
+
+export { fullName } from './compat/scaffold'

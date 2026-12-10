@@ -1,0 +1,68 @@
+import type { Assignment, Employee, Group, ISODate, Id, Rule } from './domain'
+
+export interface EmployeeFacts { employee: Employee; date: ISODate; values: Record<string, unknown> }
+
+/** One leaf check of a condition, e.g. "Work state is CA (actual: CA)". */
+export interface CheckResult { text: string; actual: unknown; passed: boolean }
+
+export interface EvaluationResult { matched: boolean; checks: CheckResult[] }
+
+export type RuleOutcome =
+  | 'won' | 'outranked' | 'blocked' | 'blocking' | 'no_match' | 'not_in_effect'
+
+export interface RuleCheck {
+  ruleId: Id; ruleKey: Id; ruleName: string; version: number; priority: number
+  isOverride: boolean; effect: 'include' | 'exclude'; policyId: Id
+  matched: boolean; outcome: RuleOutcome; checks: CheckResult[]
+}
+
+export interface Explanation { summary: string; ruleChecks: RuleCheck[] }
+
+export type AssignmentVia = 'rule' | 'override' | 'default'
+
+export interface ResolvedPolicy {
+  policyId: Id; policyName: string; categoryKey: string; categoryLabel: string
+  via: AssignmentVia; ruleId: Id | null; ruleName: string | null
+  explanation: Explanation
+}
+
+export interface ResolvedGroup { groupId: Id; name: string; via: 'condition' | 'picked' }
+
+export interface ResolveResult {
+  employeeId: Id
+  name: string
+  date: ISODate
+  employed: boolean // false if no record on date, before joinDate, on/after exitDate, or terminated
+  manager: { employeeId: Id; name: string } | null // from the employee record, shown as an assignment
+  groups: ResolvedGroup[]
+  policies: ResolvedPolicy[]
+  emptyCategories: string[] // required 'one' categories with no policy
+}
+
+export type EmployeeChanges = Partial<Omit<Employee, 'employeeId' | 'validFrom' | 'validTo'>>
+
+export type Change =
+  | { type: 'employee_added'; employee: Employee }
+  | { type: 'employee_updated'; employeeId: Id; changes: EmployeeChanges; effectiveFrom: ISODate }
+  | { type: 'rule_saved'; rule: Rule } // new rule, or new version of an existing ruleKey
+  | { type: 'rule_ended'; ruleKey: Id; effectiveFrom: ISODate }
+  | { type: 'group_saved'; group: Group } // new group, or new record of an existing groupId
+  | { type: 'group_picks_changed'; groupId: Id; include: Id[]; exclude: Id[]; remove: Id[]; effectiveFrom: ISODate; actorId: Id }
+
+export interface AssignmentDiff {
+  employeeId: Id; name: string; effectiveFrom: ISODate
+  gained: ResolvedPolicy[]
+  lost: ResolvedPolicy[]
+  switched: { from: ResolvedPolicy; to: ResolvedPolicy }[] // same 'one' category, different policy
+  managerChanged: { from: Id | null; to: Id | null } | null
+  groupsGained: Id[]; groupsLost: Id[]
+}
+
+export interface WritePlan {
+  close: { assignmentId: Id; validTo: ISODate }[]
+  open: Omit<Assignment, 'assignmentId' | 'changeId'>[]
+}
+
+export interface ValidationError { field: string; message: string }
+
+export interface TimeTrigger { date: ISODate; reason: string; employeeIds: Id[] }

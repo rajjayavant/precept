@@ -1,0 +1,74 @@
+// applyChange: the dataset after a change. Pure: returns new arrays and objects, never mutates.
+// It does not validate; call validateRule / validateGroup first.
+import type { Dataset, Employee, GroupPick, ISODate } from '../types/domain'
+import type { Change } from '../types/engine'
+import { isOnDate } from '../lib/dates'
+
+interface Dated { validFrom: ISODate; validTo: ISODate | null }
+
+/** Close every record matching `pick` that is in effect on `date` (validTo = date). */
+function closeOn<T extends Dated>(records: readonly T[], pick: (r: T) => boolean, date: ISODate): T[] {
+  return records.map((r) => (pick(r) && isOnDate(r.validFrom, r.validTo, date) ? { ...r, validTo: date } : r))
+}
+
+export function applyChange(data: Dataset, change: Change): Dataset {
+  switch (change.type) {
+    case 'employee_added':
+      return { ...data, employees: [...data.employees, change.employee] }
+
+    case 'employee_updated':
+      return { ...data, employees: updateEmployee(data.employees, change) }
+
+    case 'rule_saved': {
+      const { rule } = change
+      // A draft is not in effect, so saving one leaves the active version alone.
+      const rules = rule.status === 'active'
+        ? closeOn(data.rules, (r) => r.ruleKey === rule.ruleKey && r.status === 'active', rule.validFrom)
+        : data.rules
+      return { ...data, rules: [...rules, rule] }
+    }
+
+    case 'rule_ended': {
+      const inEffect = data.rules.some((r) => r.ruleKey === change.ruleKey && r.status === 'active' && isOnDate(r.validFrom, r.validTo, change.effectiveFrom))
+      if (!inEffect) throw new Error(`Rule "${change.ruleKey}" has no active version in effect on ${change.effectiveFrom}`)
+      return { ...data, rules: closeOn(data.rules, (r) => r.ruleKey === change.ruleKey && r.status === 'active', change.effectiveFrom) }
+    }
+
+    case 'group_saved': {
+      const { group } = change
+      return { ...data, groups: [...closeOn(data.groups, (g) => g.groupId === group.groupId, group.validFrom), group] }
+    }
+
+    case 'group_picks_changed': {
+      const { groupId, effectiveFrom, actorId } = change
+      const touched = new Set([...change.include, ...change.exclude, ...change.remove])
+      const kept = closeOn(data.groupPicks, (p) => p.groupId === groupId && touched.has(p.employeeId), effectiveFrom)
+      const added: GroupPick[] = [
+        ...change.include.map((employeeId) => ({ employeeId, mode: 'include' as const })),
+        ...change.exclude.map((employeeId) => ({ employeeId, mode: 'exclude' as const })),
+      ].map(({ employeeId, mode }) => ({ groupId, employeeId, mode, validFrom: effectiveFrom, validTo: null, addedBy: actorId }))
+      return { ...data, groupPicks: [...kept, ...added] }
+    }
+  }
+}
+
+function updateEmployee(employees: readonly Employee[], change: Extract<Change, { type: 'employee_updated' }>): Employee[] {
+  const { employeeId, effectiveFrom, changes } = change
+  const mine = employees.filter((e) => e.employeeId === employeeId)
+  const current = mine.find((e) => isOnDate(e.validFrom, e.validTo, effectiveFrom))
+  if (!current) throw new Error(`Employee "${employeeId}" has no record on ${effectiveFrom}`)
+  const later = mine.find((e) => e.validFrom > effectiveFrom)
+  if (later) {
+    throw new Error(`Employee "${employeeId}" already has a record starting ${later.validFrom}; changes effective before a future record are not supported`)
+  }
+  // Keys explicitly set to undefined in a Partial must not erase existing fields.
+  const defined = Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined))
+  const merged: Employee = { ...current, ...defined, employeeId, changeNote: changes.changeNote ?? null }
+  if (current.validFrom === effectiveFrom) {
+    return employees.map((e) => (e === current ? { ...merged, validFrom: current.validFrom, validTo: current.validTo } : e))
+  }
+  return [
+    ...employees.map((e) => (e === current ? { ...e, validTo: effectiveFrom } : e)),
+    { ...merged, validFrom: effectiveFrom, validTo: current.validTo },
+  ]
+}
