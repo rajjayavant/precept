@@ -88,6 +88,52 @@ if (sofia.record.workState === "CA") {
   }
 }
 
+const WEB = process.env.WEB_URL ?? "http://localhost:3000";
+interface WriteResult { change: ChangeLogEntry; writes: { opened: unknown[]; closed: unknown[]; removed: unknown[] } }
+interface ChangeDetail { entry: { sentence: string; fields: { label: string; before: string; after: string }[] }; effects: { people: { summary: string; switched: unknown[]; gained: unknown[]; lost: unknown[] }[] } }
+let reorderChange: string | null = null;
+
+heading("Groups: add Tom to the pilot program, and he gains Notion AI");
+const pilot = await call<{ employeeId: string }[]>("GET", "/groups/pilot-program/members");
+if (pilot.some((m) => m.employeeId === "emp_tom")) {
+  console.log(dim("  Tom is already in the pilot program: this demo has run before."));
+} else {
+  const picks = { include: ["emp_tom"], exclude: [], remove: [], effectiveFrom: today };
+  const diffs = await call<AssignmentDiff[]>("POST", "/preview", { change: { type: "group_picks_changed", groupId: "pilot-program", actorId: "usr_hr", ...picks } });
+  diffs.forEach(showDiff);
+  const saved = await call<WriteResult>("POST", "/groups/pilot-program/picks", { ...picks, actorId: "usr_hr" });
+  console.log(dim(`  Applied: ${saved.writes.opened.length} assignment opened, linked to change ${saved.change.changeId}.`));
+}
+
+heading("Rules: put Senior Vacation above Exec Vacation, and the exec in California switches");
+const [vacationRules] = await call<{ rules: { ruleKey: string; name: string; priority: number; status: string }[] }[]>("GET", "/rules?category=time_off.vacation");
+const order = (vacationRules?.rules ?? []).filter((r) => r.status === "active").map((r) => `${r.priority} ${r.name}`);
+console.log(`  Now:   ${order.join(", ")}`);
+if (order[0]?.endsWith("Senior Vacation")) {
+  console.log(dim("  Senior Vacation is already first: this demo has run before."));
+} else {
+  const reorder = { categoryKey: "time_off.vacation", isOverride: false, order: ["senior_vacation", "exec_vacation"], effectiveFrom: today };
+  const diffs = await call<AssignmentDiff[]>("POST", "/preview", { change: { type: "rules_reordered", ...reorder } });
+  diffs.forEach(showDiff);
+  const saved = await call<WriteResult>("POST", "/rules/reorder", { ...reorder, actorId: "usr_admin" });
+  reorderChange = saved.change.changeId;
+  console.log(`  After: 10 Senior Vacation, 20 Execs get Exec Vacation ${dim("(new rule versions from " + today + ")")}`);
+}
+
+heading("Activity: the reorder as HR sees it");
+const feed = await call<{ entries: { changeId: string; sentence: string; kind: string }[] }>("GET", "/changes?limit=10");
+const target = reorderChange ?? feed.entries.find((e) => e.kind === "reorder")?.changeId ?? feed.entries[0]?.changeId;
+if (target) {
+  const detail = await call<ChangeDetail>("GET", `/changes/${target}`);
+  console.log(`  ${detail.entry.sentence}`);
+  for (const f of detail.entry.fields) console.log(dim(`    ${f.label}: ${f.before} → ${f.after}`));
+  const moved = detail.effects.people.filter((p) => p.switched.length + p.gained.length + p.lost.length > 0)
+  for (const p of moved) console.log(`    ${p.summary}`);
+  const kept = detail.effects.people.length - moved.length;
+  if (kept > 0) console.log(dim(`    ${kept} more people keep their policy, now recorded under the new rule version.`));
+  console.log(dim(`  Open it: ${WEB}/activity/${target}`));
+}
+
 heading("Time passes: the daily job from 2026-12-10 to 2026-12-20");
 const run = await call<{ triggers: TimeTrigger[]; writes: { opened: unknown[] } }>("POST", "/reconcile/time", { from: "2026-12-10", to: "2026-12-20" });
 for (const t of run.triggers) console.log(`  ${t.date}  ${t.reason}  ${dim(t.employeeIds.join(", "))}`);
@@ -100,4 +146,13 @@ for (const [id, day] of [["emp_tom", "2026-12-15"], ["emp_sofia", "2026-12-20"]]
 console.log(dim(run.writes.opened.length > 0
   ? `  Wrote ${run.writes.opened.length} new assignments.`
   : `  Nothing written yet: today is ${today}, and assignments are only stored up to today. When the job runs on those dates it records the switches (covered by the API tests).`));
+
+heading("The daily update runs by itself (on start, every 15 minutes on Bun, a nightly cron on Workers)");
+const daily = await call<{ run: { fromDate: string; toDate: string; employeesSynced: number } | null; skipped: boolean }>("POST", "/jobs/daily/run");
+console.log(daily.skipped
+  ? `  Already ran today (${daily.run?.fromDate} → ${daily.run?.toDate}): running it again changes nothing.`
+  : `  Ran ${daily.run?.fromDate} → ${daily.run?.toDate}: ${daily.run?.employeesSynced ?? 0} people updated.`);
+const setup = await call<{ checks: { ok: boolean; title: string }[] }>("GET", "/setup/status");
+console.log("  Setup checklist:");
+for (const c of setup.checks) console.log(`    ${c.ok ? "✓" : "✗"} ${c.title}`);
 console.log();

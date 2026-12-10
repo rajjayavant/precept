@@ -32,12 +32,42 @@ stable; unset it to use the real date.
 
 ```sh
 bun run stop      # stops both servers and frees ports 3000 and 8787 (or Ctrl-C in the dev terminal)
-bun run demo      # walkthrough against the running API (relocation, conflicts, override, preview, write, time)
+bun run demo      # walkthrough against the running API (see below)
 bun run test      # core, db and api tests
 bun run db:reset  # stop first; deletes ./.data, regenerates seed.sql, recreates and seeds the database
 ```
 
-`bun run demo` saves one change (Sofia moves to California). Run `bun run stop && bun run db:reset` to replay it.
+`bun run demo` walks through, against the running API:
+
+1. Priya's policies before and after her relocation (past dates use her old record)
+2. why the CEO in California gets Exec Vacation, with every rule check
+3. Arjun's manual override and the GitHub exclusion
+4. a preview of moving Sofia to California, then 5. applying it and the assignment changes it caused
+6. adding Tom to the pilot program group, so he gains Notion AI
+7. reordering the vacation rules, so the execs switch to Senior Vacation
+8. that reorder as the Activity log shows it (sentence, field changes, effects per person)
+9. the tenure anniversaries coming up, and 10. the daily update and the setup checklist
+
+It saves steps 5, 6 and 7. Run `bun run stop && bun run db:reset` to replay them.
+
+## Features
+
+- **Resolve any date:** every employee's policies on any date, from dated employee records, rule versions and
+  group membership. One-per-employee categories pick a single winner (manual overrides, then priority, then
+  the category default); "many" categories stack, with exclusions.
+- **Explain:** every policy has a "Why?" with each rule's outcome and each condition check.
+- **Preview, then apply:** every change that can move policies (employee edits, onboarding, rules, rule order,
+  groups, policies, category defaults) shows who gains, loses or switches what before it is saved.
+- **Rules:** a condition builder, drafts, new versions from an effective date, ending a rule, and reordering
+  priorities with Move up / Move down. Rule keys are generated, so two rules can share a name.
+- **Groups:** members by conditions, by hand (dated include and exclude picks) or both; nested groups with
+  cycle checks.
+- **Policies and setup:** create and edit policies (settings as labelled rows), turn them on or off, set each
+  category's default and whether it is required, and a setup checklist that links to each fix.
+- **Activity log:** every change in plain English, filterable by type, person, actor and dates, with a
+  field-level before/after and the policy changes it caused, per person.
+- **Daily update:** tenure anniversaries and dated changes are recorded automatically: on start and every 15
+  minutes on Bun (when the date changes), and by a nightly cron on Workers. Running it twice does nothing.
 
 ## How it works
 
@@ -55,9 +85,11 @@ apps/web  ──HTTP──▶  apps/api  ──▶  packages/db  ──▶  SQLi
 - **`apps/api`**: Hono. Routes validate with zod and call a service; services combine the engine and the
   repository. Every write goes through one path, `applyAndReconcile`: validate, apply, recompute affected
   employees, then write the source change, the assignment changes and their change-log entries in one batch.
-  `POST /reconcile/time` is the daily job for changes nobody edits (tenure anniversaries, rules starting).
-- **`apps/web`**: Next.js. People (as of any date), an employee page with "Why?" for every policy and a
-  history tab, edit and onboarding forms with previews, and rules with a condition builder.
+  The daily update (`services/daily-job.ts`) records changes nobody edits (tenure anniversaries, rules
+  starting); runs are tracked in `job_runs`, so it is idempotent.
+- **`apps/web`**: Next.js. Employees (as of any date) with "Why?" for every policy and a history tab, edit
+  and onboarding forms, rules (builder, versions, reorder), groups, the activity log, and policy settings
+  with the setup checklist. Press ⌘K anywhere to search and jump.
 
 Stored assignments cover history up to today. Any other date is computed by the engine on read.
 
@@ -67,7 +99,7 @@ Stored assignments cover history up to today. Any other date is computed by the 
 |---|---|
 | `apps/api/src` | `app.ts` (createApp), `server.ts` (Bun), `worker.ts` (Cloudflare), `routes/`, `services/`, `schemas/`, `lib/` |
 | `apps/api/test` | API tests against an in-memory database seeded from `seed.sql` |
-| `apps/web/app` | Pages: `employees`, `employees/[id]`, `employees/[id]/edit`, `employees/new`, `rules`, `rules/[ruleKey]`, `rules/new` |
+| `apps/web/app` | Pages: `employees` (`[id]`, `[id]/edit`, `new`), `rules` (`[ruleKey]`, `[ruleKey]/edit`, `new`), `groups` (`[id]`, `new`), `activity` (`[changeId]`), `settings/policies` |
 | `apps/web/lib` | Typed API client (`api.ts`) and plain-language formatting |
 | `packages/core/src` | Engine, config registries, validation, sample fixtures |
 | `packages/db` | Migrations, client, repository, seed generator (`scripts/generate-seed.ts`) |
