@@ -18,3 +18,10 @@ next-env.d.ts
 .data/
 .open-next/
 docs/.build/
+
+# Local only: written by `next dev`, internal brand brief, review notes and screenshots
+apps/web/AGENTS.md
+docs/BRANDING.md
+docs/REVIEW.md
+docs/screenshots/
+docs/review-screenshots/

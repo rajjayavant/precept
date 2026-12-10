@@ -6,7 +6,7 @@
 
 - **Live demo:** https://precept-web.rajjayavant.workers.dev/employees
 - **Guided tour:** https://precept-web.rajjayavant.workers.dev/employees?tour=intro
-- **Demo video:** _[link]_
+- **Demo video:** [a 2-minute walkthrough with captions (Google Drive)](https://drive.google.com/file/d/1FJZ6lQFPqlpfoNk4ppu_bdYtHOpcTeLl/view?usp=sharing)
 - **Development recording:** [the whole build, 5 h 8 min (Google Drive)](https://drive.google.com/file/d/17IbeDBa0SnbKsD8gjbP10OFFlCUel_Ho/view?usp=sharing)
 - **Author:** Raj Jayavant
 
