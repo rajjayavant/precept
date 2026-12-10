@@ -3,10 +3,11 @@ import { EmptyState } from '@/components/brand/EmptyState'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { RuleCategoryView } from '@/lib/types'
-import { RuleCard } from './RuleCard'
+import { TierList } from './TierList'
 
 /** A category: label, limit badge, default policy, then overrides and rules in priority order. */
-export function CategorySection({ category }: { category: RuleCategoryView }) {
+export function CategorySection({ category, today, names }: { category: RuleCategoryView; today: string; names: Record<string, string> }) {
+  const tier = { categoryKey: category.categoryKey, categoryLabel: category.label, today, names }
   const overrides = category.rules.filter((r) => r.isOverride)
   const rules = category.rules.filter((r) => !r.isOverride)
   const headingId = `cat-${category.categoryKey.replace(/\W/g, '-')}`
@@ -29,18 +30,8 @@ export function CategorySection({ category }: { category: RuleCategoryView }) {
         </div>
       ) : (
         <div className="mt-3 space-y-3">
-          {overrides.length > 0 && (
-            <div>
-              <h3 className="mb-1.5 text-micro text-red">Overrides</h3>
-              <ul className="space-y-2">{overrides.map((r) => <RuleCard key={r.ruleId} rule={r} />)}</ul>
-            </div>
-          )}
-          {rules.length > 0 && (
-            <div>
-              <h3 className="mb-1.5 text-micro text-fg-muted">Rules</h3>
-              <ul className="space-y-2">{rules.map((r) => <RuleCard key={r.ruleId} rule={r} />)}</ul>
-            </div>
-          )}
+          {overrides.length > 0 && <TierList title="Overrides" tone="text-red" rules={overrides} isOverride {...tier} />}
+          {rules.length > 0 && <TierList title="Rules" tone="text-fg-muted" rules={rules} isOverride={false} {...tier} />}
         </div>
       )}
     </section>

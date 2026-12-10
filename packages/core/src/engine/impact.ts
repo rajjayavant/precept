@@ -7,6 +7,7 @@ import { isOnDate } from '../lib/dates'
 import { uniqueSorted } from '../lib/sort'
 import { createScope, dependentGroups } from './groups'
 import { allEmployeeIds, employeeRecordOn } from './records'
+import { tierRules } from './reorder'
 
 /** The date from which a change takes effect. */
 export function effectiveDateOf(change: Change): ISODate {
@@ -37,6 +38,9 @@ export function impactedEmployees(before: Dataset, after: Dataset, change: Chang
       return ruleMatchers([before, after], change.ruleKey, date)
     case 'rule_draft_discarded':
       return []
+    case 'rules_reordered':
+      // Anyone matching any rule of the tier can see a different winner.
+      return uniqueSorted(tierRules(before, change.categoryKey, change.isOverride, date).flatMap((r) => matchingEmployees(before, r.condition, date)))
     case 'group_saved':
       return uniqueSorted([...groupAffected([before, after], change.group.groupId, date), ...(change.include ?? []), ...(change.exclude ?? [])])
     case 'group_picks_changed':

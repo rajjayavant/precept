@@ -9,7 +9,8 @@ import { api } from '@/lib/api'
 export const metadata: Metadata = { title: 'Rules' }
 
 export default async function RulesPage() {
-  const categories = await api.rules()
+  const [{ today }, categories, people, groups] = await Promise.all([api.health(), api.rules(), api.people(), api.groups()])
+  const names = Object.fromEntries([...people.map((p) => [p.employeeId, p.name]), ...groups.map((g) => [g.groupId, g.name])])
   return (
     <>
       <GrainBand className="mb-6">
@@ -23,7 +24,7 @@ export default async function RulesPage() {
           <Button asChild><Link href="/rules/new"><Plus aria-hidden />New rule</Link></Button>
         </div>
       </GrainBand>
-      <div className="space-y-4">{categories.map((c) => <CategorySection key={c.categoryKey} category={c} />)}</div>
+      <div className="space-y-4">{categories.map((c) => <CategorySection key={c.categoryKey} category={c} today={today} names={names} />)}</div>
     </>
   )
 }

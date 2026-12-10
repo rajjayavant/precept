@@ -1,5 +1,5 @@
 // Everything that must hold before a change is previewed or saved. Throws the API error.
-import { applyChange, validateGroup, validateRule, type Change, type Dataset } from '@hr/core'
+import { applyChange, validateGroup, validateReorder, validateRule, type Change, type Dataset } from '@hr/core'
 import { badRequest, conflict, notFound } from '../lib/errors'
 
 const hasEmployee = (data: Dataset, id: string) => data.employees.some((e) => e.employeeId === id)
@@ -27,6 +27,11 @@ export function checkChange(data: Dataset, change: Change): Dataset {
     case 'rule_ended':
       if (!data.rules.some((r) => r.ruleKey === change.ruleKey)) throw notFound(`Rule "${change.ruleKey}" not found`)
       break
+    case 'rules_reordered': {
+      const errors = validateReorder(data, change)
+      if (errors.length) throw badRequest('The new order is not valid', errors)
+      break
+    }
     case 'rule_draft_discarded':
       if (!data.rules.some((r) => r.ruleKey === change.ruleKey && r.status === 'draft')) throw notFound(`Rule "${change.ruleKey}" has no draft`)
       break

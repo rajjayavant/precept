@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { testApp } from './helpers'
 
-interface WriteResult { change: { changeId: string; objectId: string; action: string }; writes: { opened: { employeeId: string; policyId: string }[]; closed: { employeeId: string }[]; removed: unknown[] } }
+interface WriteResult { change: { changeId: string; objectId: string; action: string }; writes: { opened: { employeeId: string; policyId: string }[]; closed: { employeeId: string; policyId: string }[]; removed: unknown[] } }
 interface Version { ruleKey: string; ruleId: string; version: number; status: string; priority: number; validFrom: string; validTo: string | null; createdByName: string }
 
 const base = { name: 'Notion AI for Engineering', policyId: 'pol_app_notion_ai', priority: 60, condition: { attribute: 'department', operator: 'eq', value: 'Engineering' }, validFrom: '2026-12-10' }
@@ -55,5 +55,38 @@ describe('rule keys and versions', () => {
     const res = await call<WriteResult>('POST', '/rules/exec_vacation/end', { effectiveFrom: '2026-12-10' })
     expect(res.status).toBe(200)
     expect(res.body.writes.opened.map((o) => [o.employeeId, o.policyId]).sort()).toEqual([['emp_james', 'pol_vacation_senior'], ['emp_maya', 'pol_vacation_senior']])
+  })
+})
+
+describe('POST /rules/reorder', () => {
+  const body = { categoryKey: 'time_off.vacation', isOverride: false, order: ['senior_vacation', 'exec_vacation'], effectiveFrom: '2026-12-10' }
+
+  test('writes new versions and the assignment switches, all linked to one change', async () => {
+    const { call } = await testApp()
+    const preview = await call<{ employeeId: string }[]>('POST', '/preview', { change: { type: 'rules_reordered', ...body } })
+    const res = await call<WriteResult>('POST', '/rules/reorder', body)
+    expect(res.status).toBe(200)
+    expect(res.body.change.objectId).toBe('order:time_off.vacation:rules')
+    // Maya and James switch from Exec to Senior Vacation. Everyone else on Senior Vacation is
+    // reopened too, because they now hold it through version 3 (the audit trail shows the new reason).
+    const closedExec = res.body.writes.closed.filter((c) => c.policyId === 'pol_vacation_exec').map((c) => c.employeeId).sort()
+    expect(closedExec).toEqual(['emp_james', 'emp_maya'])
+    expect(res.body.writes.opened.every((o) => o.policyId === 'pol_vacation_senior')).toBe(true)
+    expect(res.body.writes.opened.map((o) => o.employeeId)).toContain('emp_maya')
+    expect(preview.body.map((d) => d.employeeId).sort()).toEqual(['emp_james', 'emp_maya'])
+    const versions = await call<Version[]>('GET', '/rules/senior_vacation')
+    expect(versions.body[0]).toMatchObject({ version: 3, priority: 10, validFrom: '2026-12-10' })
+    const effects = await call<{ objectType: string; causedBy: string }[]>('GET', `/changes/${res.body.change.changeId}/effects`)
+    expect(effects.body.length).toBe(res.body.writes.opened.length + res.body.writes.closed.length + res.body.writes.removed.length)
+    expect(effects.body.every((e) => e.objectType === 'assignment')).toBe(true)
+    const again = await call<WriteResult>('POST', '/rules/reorder', body)
+    expect(again.body.writes.opened).toEqual([])
+  })
+
+  test('an incomplete order is a 400 with details', async () => {
+    const { call } = await testApp()
+    const res = await call<{ error: { details: { message: string }[] } }>('POST', '/rules/reorder', { ...body, order: ['senior_vacation'] })
+    expect(res.status).toBe(400)
+    expect(res.body.error.details[0]?.message).toBe('"Execs get Exec Vacation" is missing from the new order')
   })
 })

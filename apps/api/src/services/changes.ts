@@ -61,6 +61,8 @@ export function changeService({ db, repo, dataset, today }: Deps) {
       const rule: Rule = { ...input, ruleKey, ruleId: ruleVersionId(ruleKey, version), version, createdBy: actorId, createdAt: new Date().toISOString() }
       return applyAndReconcile({ type: 'rule_saved', rule }, actorId)
     },
+    reorderRules: (body: { categoryKey: string; isOverride: boolean; order: Id[]; effectiveFrom: ISODate }, actorId: Id) =>
+      applyAndReconcile({ type: 'rules_reordered', ...body, actorId, at: new Date().toISOString() }, actorId),
     discardDraft: (ruleKey: Id, actorId: Id) => applyAndReconcile({ type: 'rule_draft_discarded', ruleKey, effectiveFrom: today() }, actorId),
     endRule: (ruleKey: Id, effectiveFrom: ISODate, actorId: Id) => applyAndReconcile({ type: 'rule_ended', ruleKey, effectiveFrom }, actorId),
     /** Without groupId: a new group (server-generated id), optionally with picks. With one: a new record of it. */

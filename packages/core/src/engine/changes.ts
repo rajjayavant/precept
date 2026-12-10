@@ -3,6 +3,7 @@
 import type { Dataset, Employee, GroupPick, ISODate, Id } from '../types/domain'
 import type { Change } from '../types/engine'
 import { isOnDate } from '../lib/dates'
+import { applyReorder } from './reorder'
 
 interface Dated { validFrom: ISODate; validTo: ISODate | null }
 
@@ -29,6 +30,9 @@ export function applyChange(data: Dataset, change: Change): Dataset {
         : withoutDraft
       return { ...data, rules: [...rules, rule] }
     }
+
+    case 'rules_reordered':
+      return applyReorder(data, change)
 
     case 'rule_draft_discarded':
       return { ...data, rules: data.rules.filter((r) => !(r.ruleKey === change.ruleKey && r.status === 'draft')) }

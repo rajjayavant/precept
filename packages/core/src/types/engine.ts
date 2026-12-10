@@ -49,6 +49,11 @@ export type Change =
   /** Removes the unsaved draft of a rule. Drafts are never in effect, so nobody's policies change. */
   | { type: 'rule_draft_discarded'; ruleKey: Id; effectiveFrom: ISODate }
   /** New group, or a new record of an existing groupId. A new group can start with picks (from group.validFrom). */
+  /**
+   * New priority order for one category and tier (overrides or normal rules), highest priority first.
+   * Every rule whose priority changes gets a new version from effectiveFrom, spaced 10, 20, 30...
+   */
+  | { type: 'rules_reordered'; categoryKey: string; isOverride: boolean; order: Id[]; effectiveFrom: ISODate; actorId?: Id; at?: string }
   | { type: 'group_saved'; group: Group; include?: Id[]; exclude?: Id[]; actorId?: Id }
   | { type: 'group_picks_changed'; groupId: Id; include: Id[]; exclude: Id[]; remove: Id[]; effectiveFrom: ISODate; actorId: Id }
 

@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { validate } from '../lib/validate'
-import { actorBody, endRuleBody, rulesQuery, saveRuleBody } from '../schemas/requests'
+import { actorBody, endRuleBody, reorderBody, rulesQuery, saveRuleBody } from '../schemas/requests'
 import type { Services } from '../services'
 
 export const ruleRoutes = (s: Services) =>
@@ -10,6 +10,10 @@ export const ruleRoutes = (s: Services) =>
     .post('/', validate('json', saveRuleBody), async (c) => {
       const { rule, actorId } = c.req.valid('json')
       return c.json(await s.changes.saveRule(rule, actorId), 201)
+    })
+    .post('/reorder', validate('json', reorderBody), async (c) => {
+      const { actorId, ...body } = c.req.valid('json')
+      return c.json(await s.changes.reorderRules(body, actorId))
     })
     .post('/:ruleKey/discard-draft', validate('json', actorBody), async (c) =>
       c.json(await s.changes.discardDraft(c.req.param('ruleKey'), c.req.valid('json').actorId)))

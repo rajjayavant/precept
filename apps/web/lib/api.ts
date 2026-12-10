@@ -65,5 +65,7 @@ export const api = {
   /** Without ruleKey: a new rule. With one: the next version of it. */
   saveRule: (rule: RuleInput) => request<WriteResult>('/rules', { method: 'POST', body: { rule } }),
   endRule: (ruleKey: string, effectiveFrom: string) => request<WriteResult>(`/rules/${enc(ruleKey)}/end`, { method: 'POST', body: { effectiveFrom } }),
+  reorderRules: (body: { categoryKey: string; isOverride: boolean; order: string[]; effectiveFrom: string }) =>
+    request<WriteResult>('/rules/reorder', { method: 'POST', body }),
   discardDraft: (ruleKey: string) => request<WriteResult>(`/rules/${enc(ruleKey)}/discard-draft`, { method: 'POST', body: {} }),
 }

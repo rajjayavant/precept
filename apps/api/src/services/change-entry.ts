@@ -25,6 +25,19 @@ function describe(before: Dataset, after: Dataset, change: Change): Described {
       const find = (d: Dataset) => d.rules.filter((r) => r.ruleKey === change.ruleKey).sort((a, b) => b.version - a.version)[0] ?? null
       return { objectType: 'rule', objectId: change.ruleKey, action: 'ended', before: find(before), after: find(after), note }
     }
+    case 'rules_reordered': {
+      // before/after: the tier's rules with their priorities on the effective date.
+      const tier = (d: Dataset) => d.rules
+        .filter((r) => change.order.includes(r.ruleKey) && r.status === 'active' && r.validFrom <= date && (r.validTo === null || date < r.validTo))
+        .sort((a, b) => a.priority - b.priority)
+        .map((r) => ({ ruleKey: r.ruleKey, name: r.name, priority: r.priority, version: r.version }))
+      const tierName = change.isOverride ? 'overrides' : 'rules'
+      return {
+        objectType: 'rule', objectId: `order:${change.categoryKey}:${tierName}`, action: 'updated',
+        before: { categoryKey: change.categoryKey, isOverride: change.isOverride, rules: tier(before) },
+        after: { categoryKey: change.categoryKey, isOverride: change.isOverride, rules: tier(after) }, note,
+      }
+    }
     case 'rule_draft_discarded': {
       const draft = before.rules.find((r) => r.ruleKey === change.ruleKey && r.status === 'draft') ?? null
       return { objectType: 'rule', objectId: change.ruleKey, action: 'ended', before: draft, after: null, note: 'Draft discarded' }

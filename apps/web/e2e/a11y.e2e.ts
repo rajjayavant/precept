@@ -62,6 +62,16 @@ test('axe: end rule dialog with a preview', async ({ page }, info) => {
   await audit(page, `${info.project.name} end-rule`)
 })
 
+test('axe: reorder mode with a preview', async ({ page }, info) => {
+  await page.goto('/rules')
+  await page.getByRole('button', { name: 'Reorder Vacation rules' }).click()
+  await page.getByRole('button', { name: 'Move Senior Vacation up' }).click()
+  await expect(page.getByRole('button', { name: 'Move Senior Vacation down' })).toBeFocused()
+  await page.getByRole('button', { name: 'Preview impact' }).click()
+  await expect(page.getByText('Preview ready')).toBeVisible()
+  await audit(page, `${info.project.name} reorder`)
+})
+
 test('skip link is the first focusable element', async ({ page }) => {
   await page.goto('/employees')
   await page.keyboard.press('Tab')
