@@ -24,10 +24,14 @@
     "db:remote:seed": "bun run --cwd apps/api db:remote:seed",
     "test:ui": "bun run --cwd apps/web test:ui",
     "test:e2e": "bun run --cwd apps/web test:e2e",
-    "brand:assets": "bun scripts/brand-assets.ts"
+    "brand:assets": "bun scripts/brand-assets.ts",
+    "docs:diagrams": "bun scripts/docs-diagrams.ts",
+    "docs:pdf": "bun scripts/docs-diagrams.ts --pdf"
   },
   "devDependencies": {
+    "@mermaid-js/mermaid-cli": "12.2.0",
     "@types/bun": "latest",
+    "md-to-pdf": "5.2.5",
     "png-to-ico": "3.0.2",
     "sharp": "0.35.6",
     "typescript": "^5.9.3"

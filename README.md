@@ -4,19 +4,28 @@
 
 **Policies that assign themselves, and explain why.**
 
-Rule-based policy assignment for HR: who gets what, from when, and why.
-Built by Raj Jayavant for the Foresight engineering take-home.
+- **Live demo:** https://precept-web.rajjayavant.workers.dev/employees
+- **Guided tour:** https://precept-web.rajjayavant.workers.dev/employees?tour=intro
+- **Demo video:** _[link]_
+- **Development recording:** _[link]_
+- **Author:** Raj Jayavant
+
+Rule-based policy assignment for HR: who gets what, from when, and why. Built for the Foresight engineering
+take-home.
 
 Companies write rules (location, department, tenure, employment type, org chart, manual overrides) that assign
 policies (time off, pay schedule, apps, trainings and more) to employees. Precept resolves every employee's
 policies for any date, settles conflicts deterministically, explains each decision, previews a change before
 it is saved, and keeps a dated assignment history with an audit trail.
 
-- **Live demo:** https://precept-web.rajjayavant.workers.dev (API: https://precept-api.rajjayavant.workers.dev/health)
-- **Demo video:** _[link]_
-- **Development recording:** _[link]_
-
 The brief is in [docs/ASSIGNMENT.md](docs/ASSIGNMENT.md); the API is documented in [docs/API.md](docs/API.md).
+
+## Design
+
+[docs/DESIGN.md](docs/DESIGN.md) is the design document (5 pages): the HLD with the write, read and time paths,
+the LLD with the schema and every endpoint, and the tradeoffs.
+
+![Architecture: browser, Next.js web app and Hono API on Cloudflare Workers, services over the pure engine and the repository, D1 or SQLite, and the daily job](docs/architecture.svg)
 
 ## Prerequisites
 
@@ -175,5 +184,7 @@ database and run `db:remote:seed` again.
 | Command | What |
 |---|---|
 | `bun run db:seed:generate` | Rebuild `packages/db/seed/seed.sql` from the core fixtures (deterministic) |
+| `bun run docs:diagrams` | Check that every Mermaid diagram in `docs/DESIGN.md` renders, and export `docs/architecture.svg` |
+| `bun run docs:pdf` | Also print `docs/DESIGN.md` to A4 (`docs/.build/DESIGN.pdf`) to check the 5-page limit |
 | `bun run brand:assets` | Rebuild the icons, the social card background and `docs/social-preview.png` from `design/brand/source` |
 | `bun run typecheck` | `tsc` in every workspace |
