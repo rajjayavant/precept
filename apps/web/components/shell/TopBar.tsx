@@ -1,5 +1,7 @@
 'use client'
+import Link from 'next/link'
 import { Suspense, useEffect, useState } from 'react'
+import { LogoMark } from '@/components/brand/LogoMark'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { cn } from '@/lib/utils'
 import { AsOfDatePicker } from './AsOfDatePicker'
@@ -24,6 +26,7 @@ export function TopBar({ today, names }: { today: string; names: Record<string, 
       )}
     >
       <SidebarTrigger className="size-8 md:hidden" aria-label="Open navigation" />
+      <Link href="/employees" className="inline-flex size-8 shrink-0 items-center justify-center rounded-md md:hidden"><LogoMark size={20} /></Link>
       <div className="min-w-0 flex-1"><Breadcrumbs names={names} /></div>
       <Suspense fallback={null}>
         <AsOfDatePicker today={today} className="hidden items-center gap-2 sm:flex" />

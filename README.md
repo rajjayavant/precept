@@ -1,11 +1,17 @@
-# HR Management: Policy Assignment
+![Precept: policies that assign themselves, and explain why.](docs/social-preview.png)
+
+# Precept
+
+**Policies that assign themselves, and explain why.**
+
+Rule-based policy assignment for HR: who gets what, from when, and why.
+Built by Raj Jayavant for the Foresight engineering take-home.
 
 Companies write rules (location, department, tenure, employment type, org chart, manual overrides) that assign
-policies (time off, pay schedule, apps, trainings and more) to employees. This prototype resolves every
-employee's policies for any date, settles conflicts deterministically, explains each decision, previews a
-change before it is saved, and keeps a dated assignment history with an audit trail.
+policies (time off, pay schedule, apps, trainings and more) to employees. Precept resolves every employee's
+policies for any date, settles conflicts deterministically, explains each decision, previews a change before
+it is saved, and keeps a dated assignment history with an audit trail.
 
-- **Name:** _[your name]_
 - **Demo video:** _[link]_
 - **Development recording:** _[link]_
 
@@ -104,7 +110,8 @@ Stored assignments cover history up to today. Any other date is computed by the 
 | `packages/core/src` | Engine, config registries, validation, sample fixtures |
 | `packages/db` | Migrations, client, repository, seed generator (`scripts/generate-seed.ts`) |
 | `scripts/` | `dev`, `stop`, `demo`, `db-reset` |
-| `docs/` | Brief and API reference |
+| `docs/` | Brief, API reference, branding kit and the social preview image |
+| `design/brand` | Brand source images (not served) |
 
 ## Cloudflare Workers (optional)
 
@@ -122,4 +129,5 @@ is a placeholder.
 | Command | What |
 |---|---|
 | `bun run db:seed:generate` | Rebuild `packages/db/seed/seed.sql` from the core fixtures (deterministic) |
+| `bun run brand:assets` | Rebuild the icons, the social card background and `docs/social-preview.png` from `design/brand/source` |
 | `bun run typecheck` | `tsc` in every workspace |

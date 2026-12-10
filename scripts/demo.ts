@@ -22,8 +22,8 @@ function compare(a: ResolveResult, b: ResolveResult, keys?: string[]) {
   const labels = new Map([...a.policies, ...b.policies].map((p) => [p.categoryKey, p.categoryLabel]));
   for (const [key, label] of labels) {
     if (keys && !keys.includes(key)) continue;
-    const before = inCategory(a, key).map((p) => p.policyName).join(", ") || "—";
-    const after = inCategory(b, key).map((p) => p.policyName).join(", ") || "—";
+    const before = inCategory(a, key).map((p) => p.policyName).join(", ") || "none";
+    const after = inCategory(b, key).map((p) => p.policyName).join(", ") || "none";
     if (before !== after) console.log(`  ${label.padEnd(22)} ${before.padEnd(24)} → ${after}`);
   }
 }

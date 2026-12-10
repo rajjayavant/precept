@@ -15,7 +15,7 @@ import { GROUP_MODE_LABEL } from '@/lib/format'
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ date?: string; tab?: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: (await api.group((await params).id)).record.name }
+  return { title: `${(await api.group((await params).id)).record.name} · Groups` }
 }
 
 const onDate = (p: { validFrom: string; validTo: string | null }, d: string) => p.validFrom <= d && (p.validTo === null || d < p.validTo)

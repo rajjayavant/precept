@@ -16,7 +16,7 @@ for (const p of PAGES) {
     await page.goto(p.path)
     await page.waitForLoadState('networkidle')
     await expect(page.locator('h1')).toHaveCount(1)
-    await expect(page).toHaveTitle(/Policy assignments/)
+    await expect(page).toHaveTitle(/ · Precept$/)
     await audit(page, `${info.project.name} ${p.name}`)
   })
 }

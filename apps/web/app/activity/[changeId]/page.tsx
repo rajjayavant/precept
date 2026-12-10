@@ -11,10 +11,7 @@ import { formatDate } from '@/lib/format'
 
 type Props = { params: Promise<{ changeId: string }> }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { entry } = await api.change((await params).changeId)
-  return { title: `Change on ${formatDate(entry.at)}` }
-}
+export const metadata: Metadata = { title: 'Change details · Activity' }
 
 const card = 'rounded-xl border bg-surface-1 p-4 sm:p-5'
 

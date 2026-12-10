@@ -5,7 +5,7 @@ import { testApp } from './helpers'
 describe('read endpoints', () => {
   test('/health reports today', async () => {
     const { call } = await testApp()
-    expect(await call('GET', '/health')).toEqual({ status: 200, body: { ok: true, today: '2026-12-10' } })
+    expect(await call('GET', '/health')).toEqual({ status: 200, body: { ok: true, name: 'Precept', today: '2026-12-10' } })
   })
 
   test("Priya's policies differ between February and December", async () => {

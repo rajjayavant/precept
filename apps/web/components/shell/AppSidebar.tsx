@@ -3,6 +3,7 @@ import { BookOpen, History, Search, Settings, Users, UsersRound } from 'lucide-r
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LogoMark } from '@/components/brand/LogoMark'
+import { Wordmark } from '@/components/brand/Wordmark'
 import { Shortcut } from '@/components/brand/Keycap'
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,
@@ -32,8 +33,7 @@ export function AppSidebar() {
       <SidebarHeader className="h-14 justify-center px-3">
         <Link href="/employees" onClick={close} className="flex items-center gap-2.5 rounded-md px-1 font-semibold text-fg">
           <LogoMark />
-          {!collapsed && <span className="truncate text-[15px] tracking-[-0.01em]">Policy assignments</span>}
-          {collapsed && <span className="sr-only">Policy assignments</span>}
+          {!collapsed && <Wordmark />}
         </Link>
       </SidebarHeader>
       <SidebarContent className="px-2 pt-2">

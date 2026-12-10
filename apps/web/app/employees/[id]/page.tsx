@@ -12,10 +12,10 @@ import { formatDate } from '@/lib/format'
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ date?: string; tab?: string }> }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id } = await params
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const [{ id }, { tab }] = await Promise.all([params, searchParams])
   const { history } = await api.employee(id)
-  return { title: history.at(-1)?.name ?? 'Employee' }
+  return { title: `${history.at(-1)?.name ?? 'Employee'} · ${tab === 'history' ? 'History' : 'Policies'}` }
 }
 
 export default async function EmployeePage({ params, searchParams }: Props) {

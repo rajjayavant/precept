@@ -37,4 +37,4 @@ The system must:
 - Evaluation criteria: correct resolution and reconciliation, UX for non-engineer admins,
   architecture choice, auditability ("why does X have Y as of Z?" and change logs), developer
   experience, and clear communication.
-- Expected time: about 5–6 hours. Put your name in the README.
+- Expected time: about 5 to 6 hours. Put your name in the README.

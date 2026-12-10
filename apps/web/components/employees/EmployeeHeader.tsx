@@ -31,7 +31,7 @@ export function EmployeeHeader({ record, result, date, today }: { record: Employ
           <div><dt className="text-micro text-fg-muted">Manager</dt>
             <dd className="mt-0.5">{result.manager ? <Link className="text-blue hover:underline" href={`/employees/${result.manager.employeeId}`}>{result.manager.name}</Link> : <span className="text-fg-2">No manager</span>}</dd></div>
           <div><dt className="text-micro text-fg-muted">Employment</dt><dd className="mt-0.5 text-fg-2">{label(record.employmentType)}, {label(record.payType)}, {label(record.workArrangement)}</dd></div>
-          <div><dt className="text-micro text-fg-muted">Started</dt><dd className="mt-0.5 font-mono text-fg-2">{formatDate(record.joinDate)}{record.exitDate ? ` – ${formatDate(record.exitDate)}` : ''}</dd></div>
+          <div><dt className="text-micro text-fg-muted">Started</dt><dd className="mt-0.5 font-mono text-fg-2">{formatDate(record.joinDate)}{record.exitDate ? ` to ${formatDate(record.exitDate)}` : ''}</dd></div>
           <div><dt className="text-micro text-fg-muted">Showing</dt><dd className="mt-0.5 font-mono text-fg-2">{formatDate(date)}{date === today ? ' (today)' : ''}</dd></div>
         </dl>
       </div>

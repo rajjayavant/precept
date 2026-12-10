@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { GrainOverlay } from '@/components/brand/GrainOverlay'
@@ -11,9 +11,51 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' })
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
+const description =
+  'Precept assigns HR policies to employees with readable rules, resolves any date deterministically, and explains every decision with a full audit trail.'
+
+// Open Graph and Twitter images come from app/opengraph-image.tsx and app/twitter-image.tsx.
 export const metadata: Metadata = {
-  title: { default: 'Policy assignments', template: '%s · Policy assignments' },
-  description: 'Who gets which policy, from when, and why',
+  metadataBase: new URL(siteUrl),
+  title: { default: 'Precept · Policy assignment for HR', template: '%s · Precept' },
+  description,
+  applicationName: 'Precept',
+  authors: [{ name: 'Raj Jayavant', url: 'https://raj.today' }],
+  creator: 'Raj Jayavant',
+  keywords: ['policy assignment', 'HR', 'rules engine', 'time off', 'payroll', 'compliance', 'audit trail'],
+  category: 'business',
+  robots: { index: false, follow: false }, // internal admin tool and take-home demo
+  openGraph: {
+    type: 'website',
+    siteName: 'Precept',
+    title: 'Precept · Policies that assign themselves, and explain why.',
+    description,
+    url: '/',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Precept · Policies that assign themselves, and explain why.',
+    description,
+  },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '32x32' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
+  },
+  manifest: '/site.webmanifest',
+}
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: dark)', color: '#07080a' },
+    { media: '(prefers-color-scheme: light)', color: '#fcfcfc' },
+  ],
+  colorScheme: 'dark light',
+  width: 'device-width',
+  initialScale: 1,
 }
 
 /** Shell data: today, people and groups (breadcrumbs, command palette). Degrades if the API is down. */

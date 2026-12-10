@@ -32,7 +32,7 @@ for (const [name, svc] of Object.entries(SERVICES)) {
   if (left.length) {
     ok = false;
     for (const pid of left) {
-      console.error(`[stop] port ${svc.port} (${name}) is held by ${pid}: ${describePid(pid).cmd} — not ours, left running.`);
+      console.error(`[stop] port ${svc.port} (${name}) is held by ${pid}: ${describePid(pid).cmd}; not ours, left running.`);
     }
   } else {
     console.log(`[stop] ${name}: port ${svc.port} free`);

@@ -15,7 +15,7 @@ type Props = { params: Promise<{ ruleKey: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const versions = await api.ruleVersions((await params).ruleKey)
-  return { title: versions[0]?.name ?? 'Rule' }
+  return { title: `${versions[0]?.name ?? 'Rule'} · Rules` }
 }
 
 export default async function RulePage({ params }: Props) {

@@ -9,7 +9,7 @@ Base URL `http://localhost:8787`. JSON in and out. Types come from `packages/cor
 
 | Method | Path | Request | Response |
 |---|---|---|---|
-| GET | `/health` | | `{ ok: true, today }` |
+| GET | `/health` | | `{ ok: true, name: "Precept", today }` |
 | GET | `/meta/attributes` | | attribute registry for the rule builder |
 | GET | `/meta/operators` | | operators and the attribute types each supports |
 | GET | `/meta/people` | | `[{ employeeId, name, employed }]` for pickers |

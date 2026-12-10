@@ -56,7 +56,7 @@ export function CommandPalette({ people, groups }: { people: Person[]; groups: N
           <D.Title className="sr-only">Command palette</D.Title>
           <D.Description className="sr-only">Search people, groups and rules, or run an action. Use the arrow keys and Enter.</D.Description>
           <Command label="Search people, groups, rules and actions" loop className="bg-transparent **:data-[slot=command-input-wrapper]:h-12 **:data-[slot=command-input-wrapper]:px-4 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-micro [&_[cmdk-group-heading]]:text-fg-muted">
-            <CommandInput placeholder="Search people, groups, rules and actions…" className="h-12 text-[15px] focus-visible:outline-none!" />
+            <CommandInput placeholder="Search Precept" className="h-12 text-[15px] focus-visible:outline-none!" />
             <CommandList className="max-h-[min(420px,60vh)] p-2">
               <CommandEmpty>No matches. Try a name or a rule.</CommandEmpty>
               <CommandGroup heading="Actions">
