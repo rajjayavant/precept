@@ -22,8 +22,14 @@ The brief is in [docs/ASSIGNMENT.md](docs/ASSIGNMENT.md); the API is documented 
 
 ## Design
 
-[docs/DESIGN.md](docs/DESIGN.md) is the design document (5 pages): the HLD with the write, read and time paths,
-the LLD with the schema and every endpoint, and the tradeoffs.
+[docs/DESIGN.md](docs/DESIGN.md) is the design document (5 pages):
+
+- **HLD** ([section 3](docs/DESIGN.md#3-high-level-design)): components, and how a change flows through them
+  (the write path, read path and daily time path), plus conflict resolution.
+- **LLD** ([section 4](docs/DESIGN.md#4-low-level-design)): the database schema (ER diagram, tables, indexes)
+  and every API endpoint with method, path, request and response.
+- **Architecture diagram:** below, and in the HLD.
+- Also: UX for non-engineers, auditability, scaling choices, extension, and tradeoffs.
 
 ![Architecture: browser, Next.js web app and Hono API on Cloudflare Workers, services over the pure engine and the repository, D1 or SQLite, and the daily job](docs/architecture.svg)
 
