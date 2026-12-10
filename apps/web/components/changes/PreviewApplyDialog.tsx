@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react'
 import { DiffList } from '@/components/diff/DiffList'
 import { LiveStatus } from '@/components/form/ErrorSummary'
 import { Button } from '@/components/ui/button'
+import { TourGuard } from '@/components/tour/TourGuard'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { errorMessage, fieldErrors } from '@/lib/errors'
@@ -82,10 +83,10 @@ export function PreviewApplyDialog(p: Props) {
         </ScrollArea>
         <DialogFooter className="border-t p-4">
           <Button type="button" variant="ghost" disabled={busy} onClick={preview}>Preview impact</Button>
-          <Button type="button" variant={p.destructive ? 'destructive' : 'default'} disabled={busy || !current} onClick={apply}
+          <TourGuard><Button type="button" variant={p.destructive ? 'destructive' : 'default'} disabled={busy || !current} onClick={apply}
             aria-describedby={current ? undefined : 'apply-needs-preview'}>
             {p.applyLabel}
-          </Button>
+          </Button></TourGuard>
           {!current && <span id="apply-needs-preview" className="sr-only">Preview the impact first.</span>}
         </DialogFooter>
       </DialogContent>

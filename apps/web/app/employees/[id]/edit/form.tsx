@@ -1,7 +1,7 @@
 'use client'
 import type { AssignmentDiff, Employee, EmployeeChanges } from '@hr/core'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { DiffList } from '@/components/diff/DiffList'
 import { PendingChangesCard } from '@/components/diff/PendingChangesCard'
@@ -12,6 +12,8 @@ import { DateInput, isIsoDate } from '@/components/form/DateInput'
 import { LiveStatus } from '@/components/form/ErrorSummary'
 import { describedBy, Field, FormSection } from '@/components/form/Field'
 import { Button } from '@/components/ui/button'
+import { useTourRunning, useTourStep } from '@/components/tour/tour-context'
+import { TourGuard } from '@/components/tour/TourGuard'
 import { Input } from '@/components/ui/input'
 import { api } from '@/lib/api'
 import { errorMessage, fieldErrors } from '@/lib/errors'
@@ -62,9 +64,31 @@ export function EditForm({ record, today, attributes, people, policyNames }: Pro
   })
   const edit = (v: FieldValues) => { setValues(v); setDiffs(null) }
 
+  // Guided tour: a step may fill fields (local state only) or run a preview. Never a save. When the
+  // tour ends, everything it touched goes back to the saved record.
+  const tourStep = useTourStep()
+  const touring = useTourRunning()
+  const tourTouched = useRef(false)
+  const [tourPreview, setTourPreview] = useState(0)
+  useEffect(() => {
+    if (!tourStep) return
+    const patch = Object.fromEntries(Object.entries(tourStep.formPatch ?? {}).filter(([k]) => (FIELD_KEYS as readonly string[]).includes(k)))
+    if (Object.keys(patch).length) { tourTouched.current = true; setValues((v) => ({ ...v, ...patch })); setDiffs(null) }
+    if (tourStep.action === 'preview') { tourTouched.current = true; setTourPreview((n) => n + 1) }
+  }, [tourStep?.id]) // only when the step changes, not on every render
+  // Runs after the render that applied the step's values, so the preview sees them.
+  useEffect(() => {
+    if (tourPreview) void preview()
+  }, [tourPreview]) // preview() is recreated each render; this should run once per request
+  useEffect(() => {
+    if (touring || !tourTouched.current) return
+    tourTouched.current = false
+    setValues(valuesOf(record)); setEffectiveFrom(today); setNote(''); setDiffs(null); setErrors({}); setStatus(null)
+  }, [touring, record, today])
+
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
-      <form className="min-w-0 space-y-4" onSubmit={(e) => { e.preventDefault(); save() }} noValidate>
+      <form className="min-w-0 space-y-4" onSubmit={(e) => { e.preventDefault(); if (!touring) save() }} noValidate>
         <EmployeeFields values={values} onChange={edit} attributes={attributes} people={people} selfId={record.employeeId} errors={errors} />
         <FormSection title="When" description="The date the new details start to apply.">
           <Field id="effectiveFrom" label="Effective from" hint="Type YYYY-MM-DD or use the calendar" error={errors.effectiveFrom}>
@@ -78,10 +102,10 @@ export function EditForm({ record, today, attributes, people, policyNames }: Pro
         <LiveStatus message={status} errors={Object.values(errors)} />
         <ActionBar note={edited.length === 0 ? 'Change a field to enable preview and save.' : `${edited.length} field${edited.length === 1 ? '' : 's'} changed`}>
           <Button type="button" variant="ghost" disabled={edited.length === 0 || busy} onClick={preview}>Preview changes</Button>
-          <Button type="submit" disabled={edited.length === 0 || busy}>Save changes</Button>
+          <TourGuard><Button type="submit" disabled={edited.length === 0 || busy}>Save changes</Button></TourGuard>
         </ActionBar>
       </form>
-      <PendingChangesCard>
+      <PendingChangesCard ready={diffs !== null}>
         <FieldChanges changes={edited} names={names} />
         <div className="border-t pt-4">
           <p className="mb-2 text-micro text-fg-muted">Effect on policies</p>

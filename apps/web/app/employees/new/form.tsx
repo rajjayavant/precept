@@ -11,6 +11,7 @@ import { DateInput, isIsoDate } from '@/components/form/DateInput'
 import { LiveStatus } from '@/components/form/ErrorSummary'
 import { describedBy, Field, FormSection } from '@/components/form/Field'
 import { Button } from '@/components/ui/button'
+import { TourGuard } from '@/components/tour/TourGuard'
 import { Input } from '@/components/ui/input'
 import { api } from '@/lib/api'
 import { errorMessage, fieldErrors } from '@/lib/errors'
@@ -105,7 +106,7 @@ export function NewEmployeeForm({ today, attributes, people }: { today: string; 
         <LiveStatus message={status} errors={Object.values(errors)} />
         <ActionBar>
           <Button type="button" variant="ghost" disabled={busy || saved} onClick={preview}>Preview policies</Button>
-          <Button type="submit" disabled={busy || saved}>Add employee</Button>
+          <TourGuard><Button type="submit" disabled={busy || saved}>Add employee</Button></TourGuard>
         </ActionBar>
       </form>
       <PendingChangesCard>

@@ -1,6 +1,9 @@
 node_modules/
 .wrangler/
 .next/
+.next-e2e/
+apps/web/e2e/__screenshots__/
+test-results/
 .dev/
 dist/
 out/

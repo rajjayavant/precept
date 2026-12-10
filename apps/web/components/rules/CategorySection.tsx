@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { RuleCategoryView } from '@/lib/types'
 import { TierList } from './TierList'
+import { TOUR_TARGETS } from '@/lib/tour/targets'
 
 /** A category: label, limit badge, default policy, then overrides and rules in priority order. */
 export function CategorySection({ category, today, names }: { category: RuleCategoryView; today: string; names: Record<string, string> }) {
@@ -15,7 +16,7 @@ export function CategorySection({ category, today, names }: { category: RuleCate
   const newRuleHref = `/rules/new?category=${encodeURIComponent(category.categoryKey)}`
   return (
     <section aria-labelledby={headingId} className="rounded-xl border bg-canvas p-3 sm:p-4">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2" data-tour={TOUR_TARGETS.rulesCategory}>
         <h2 id={headingId} className="text-section">{category.label}</h2>
         <Badge variant="outline">{category.limit === 'one' ? 'One per employee' : 'Can have many'}</Badge>
         {category.required && <Badge variant="outline">Required</Badge>}

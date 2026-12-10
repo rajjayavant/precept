@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/sidebar'
 import { usePalette } from './palette-context'
 import { ThemeToggle } from './ThemeToggle'
+import { TOUR_TARGETS } from '@/lib/tour/targets'
 
 const NAV = [
   { href: '/employees', label: 'Employees', icon: Users },
@@ -37,7 +38,7 @@ export function AppSidebar() {
         </Link>
       </SidebarHeader>
       <SidebarContent className="px-2 pt-2">
-        <nav aria-label="Main">
+        <nav aria-label="Main" data-tour={TOUR_TARGETS.sidebarNav}>
           <SidebarMenu>
             {NAV.map(({ href, label, icon: Icon }) => {
               const active = path === href || path.startsWith(`${href}/`)

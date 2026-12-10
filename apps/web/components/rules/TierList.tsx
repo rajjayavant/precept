@@ -13,6 +13,7 @@ import { savedToast } from '@/lib/saved'
 import type { RuleView } from '@/lib/types'
 import { ReorderList } from './ReorderList'
 import { RuleCard } from './RuleCard'
+import { TourGuard } from '@/components/tour/TourGuard'
 
 interface Props { title: string; tone: string; rules: RuleView[]; categoryKey: string; categoryLabel: string; isOverride: boolean; today: string; names: Record<string, string> }
 
@@ -68,7 +69,7 @@ export function TierList({ title, tone, rules, categoryKey, categoryLabel, isOve
             </div>
             <Button type="button" variant="ghost" onClick={cancel} disabled={busy}>Cancel</Button>
             <Button type="button" variant="ghost" onClick={preview} disabled={busy}>Preview impact</Button>
-            <Button type="button" onClick={save} disabled={busy}>Save order</Button>
+            <TourGuard><Button type="button" onClick={save} disabled={busy}>Save order</Button></TourGuard>
           </div>
         </div>
       )}

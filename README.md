@@ -40,6 +40,8 @@ stable; unset it to use the real date.
 bun run stop      # stops both servers and frees ports 3000 and 8787 (or Ctrl-C in the dev terminal)
 bun run demo      # walkthrough against the running API (see below)
 bun run test      # core, db and api tests
+bun run test:e2e  # guided-tour browser tests (starts its own API and web servers)
+bun run test:ui   # axe and layout checks for every page (needs `bun run dev`, or starts it)
 bun run db:reset  # stop first; deletes ./.data, regenerates seed.sql, recreates and seeds the database
 ```
 
@@ -72,8 +74,38 @@ It saves steps 5, 6 and 7. Run `bun run stop && bun run db:reset` to replay them
   category's default and whether it is required, and a setup checklist that links to each fix.
 - **Activity log:** every change in plain English, filterable by type, person, actor and dates, with a
   field-level before/after and the policy changes it caused, per person.
+- **Guided tour:** six steps that teach the ideas behind Precept on real sample data, from a first-visit
+  welcome, the Help menu or a link. The tour never saves anything.
 - **Daily update:** tenure anniversaries and dated changes are recorded automatically: on start and every 15
   minutes on Bun (when the date changes), and by a nightly cron on Workers. Running it twice does nothing.
+
+## Guided tour
+
+New visitors get a welcome dialog with three ideas (policies, rules, explanations) and an offer to take a
+six-step tour, which can be replayed from **Help** in the top bar. A link starts it too:
+`/employees?tour=intro`, and `&step=3` starts at step 3.
+
+1. **Find your way:** the navigation, and ⌘K.
+2. **What each person gets:** a policy card and how it was given (rule, manual override, default).
+3. **Every policy explains why:** the Why panel and the rule that won.
+4. **Preview before saving:** a sample edit (moving Carlos to New York) and its preview.
+5. **Rules decide who gets what:** first match wins, overrides on top.
+6. **Every change is recorded:** the activity log.
+
+The tour never writes. Save, Apply and Activate are disabled while it runs, with the message "Finish or
+exit the tour to save." The only request it sends is a preview. Progress is kept in `localStorage` under
+`precept.tour.v1`. If someone leaves the tour half way, their next visit offers "Resume tour from step N?".
+
+**Adding or changing a step:**
+1. Add an id to `apps/web/lib/tour/targets.ts`.
+2. Put `data-tour={TOUR_TARGETS.yourId}` on the element.
+3. Edit the step in `apps/web/lib/tour/tours.ts`: target, title, at most two short sentences, and a `route`
+   if it needs another page or URL state (`?why=<policyId>`, `?date=`). Use `mobileTarget` when the element
+   is hidden on phones.
+4. Run `bun run test:e2e`. Its target-lint test visits every step at desktop and phone sizes.
+
+`onTourEvent` in `apps/web/lib/tour/analytics.ts` only logs in development. In production it would send
+start, step, exit and finish events to product analytics, to see where people drop off.
 
 ## How it works
 

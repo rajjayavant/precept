@@ -215,3 +215,28 @@
   }
   .beam-trail { display: none; }
 }
+
+/* Guided tour (react-joyride draws the overlay and positions our tooltip). */
+@media (max-width: 767px) {
+  /* Phones: the tooltip is a full-width sheet at the bottom, or the top when the target is low. */
+  .react-joyride__floater {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    bottom: 0 !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  [data-tour-sheet="top"] .react-joyride__floater {
+    top: 0 !important;
+    bottom: auto !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .react-joyride__floater, .react-joyride__spotlight, .react-joyride__spotlight *, [data-tour-tooltip], [data-tour-tooltip] * {
+    transition: none !important;
+    transition-duration: 0s !important;
+  }
+}

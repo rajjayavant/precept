@@ -1,6 +1,7 @@
 'use client'
 import type { ReactNode } from 'react'
 import { SidebarProvider } from '@/components/ui/sidebar'
+import { TourProvider } from '@/components/tour/TourProvider'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { Toaster } from '@/components/ui/sonner'
 import { useMediaQuery } from '@/lib/motion'
@@ -16,6 +17,7 @@ export function AppShell({ children, today, people, groups, ruleNames }: { child
   const names = { ...ruleNames, ...Object.fromEntries([...people.map((p) => [p.employeeId, p.name]), ...groups.map((g) => [g.groupId, g.name])]) }
   return (
     <TooltipProvider delayDuration={300}>
+      <TourProvider>
       <PaletteProvider>
         <SidebarProvider open={wide} onOpenChange={() => {}}>
           <AppSidebar />
@@ -28,6 +30,7 @@ export function AppShell({ children, today, people, groups, ruleNames }: { child
           <CommandPalette people={people} groups={groups} />
         </SidebarProvider>
       </PaletteProvider>
+      </TourProvider>
       <Toaster position="bottom-right" />
     </TooltipProvider>
   )

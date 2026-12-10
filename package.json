@@ -21,6 +21,7 @@
     "db:remote:migrate": "bun run --cwd apps/api db:remote:migrate",
     "db:remote:seed": "bun run --cwd apps/api db:remote:seed",
     "test:ui": "bun run --cwd apps/web test:ui",
+    "test:e2e": "bun run --cwd apps/web test:e2e",
     "brand:assets": "bun scripts/brand-assets.ts"
   },
   "devDependencies": {

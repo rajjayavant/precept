@@ -2,12 +2,13 @@ import type { ResolvedPolicy } from '@hr/core'
 import { TriangleAlert } from 'lucide-react'
 import { ViaBadge } from './ViaBadge'
 import { WhySheet } from './WhySheet'
+import { TOUR_TARGETS } from '@/lib/tour/targets'
 
 /** One category: a single policy, or (for "many" categories) every policy as a row of chips. */
 export function PolicyCard({ label, policies, employeeName }: { label: string; policies: ResolvedPolicy[]; employeeName: string }) {
   const [first] = policies
   return (
-    <section aria-label={label} className="flex flex-col rounded-xl border bg-surface-1 p-4">
+    <section aria-label={label} className="flex flex-col rounded-xl border bg-surface-1 p-4" data-tour={TOUR_TARGETS.policyCard}>
       <h3 className="text-micro text-fg-muted">{label}</h3>
       {policies.length === 1 && first ? (
         <div className="mt-2 flex flex-1 flex-col gap-3">

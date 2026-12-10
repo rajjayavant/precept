@@ -155,4 +155,8 @@ console.log(daily.skipped
 const setup = await call<{ checks: { ok: boolean; title: string }[] }>("GET", "/setup/status");
 console.log("  Setup checklist:");
 for (const c of setup.checks) console.log(`    ${c.ok ? "✓" : "✗"} ${c.title}`);
+
+heading("See it in the dashboard: the guided tour");
+console.log(`  Open ${WEB}/employees?tour=intro for the six-step tour.`);
+console.log(dim("  The tour never saves anything. Replay it from Help in the top bar."));
 console.log();

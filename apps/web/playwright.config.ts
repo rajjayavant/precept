@@ -7,12 +7,17 @@ const channel = process.env.PW_CHANNEL ?? 'chrome'
 export default defineConfig({
   testDir: './e2e',
   testMatch: '**/*.e2e.ts',
+  testIgnore: 'tour/**', // the guided-tour suite has its own config: playwright.tour.config.ts
   globalSetup: './e2e/warmup.ts',
   fullyParallel: true,
   workers: 4,
   reporter: [['list']],
   timeout: 60_000,
-  use: { baseURL: 'http://localhost:3000', ...(channel ? { channel } : {}), headless: true },
+  use: {
+    baseURL: 'http://localhost:3000', ...(channel ? { channel } : {}), headless: true,
+    // The first-visit tour welcome would cover every page: mark it answered.
+    storageState: { cookies: [], origins: [{ origin: 'http://localhost:3000', localStorage: [{ name: 'precept.tour.v1', value: JSON.stringify({ completed: [], dismissed: true, last: null }) }] }] },
+  },
   projects: [
     { name: 'dark', use: { colorScheme: 'dark' } },
     { name: 'light', use: { colorScheme: 'light' } },

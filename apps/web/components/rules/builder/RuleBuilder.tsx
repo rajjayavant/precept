@@ -7,6 +7,7 @@ import { DiffList } from '@/components/diff/DiffList'
 import { ActionBar } from '@/components/form/ActionBar'
 import { LiveStatus } from '@/components/form/ErrorSummary'
 import { Button } from '@/components/ui/button'
+import { TourGuard } from '@/components/tour/TourGuard'
 import { api } from '@/lib/api'
 import { errorMessage, fieldErrors } from '@/lib/errors'
 import { savedMessage } from '@/lib/saved'
@@ -122,8 +123,8 @@ export function RuleBuilder({ today, categories, meta, rules, initialCategory, e
       )}
       <ActionBar note={category ? `${category.label} · ${category.limit === 'one' ? 'one per employee' : 'can have many'}` : undefined}>
         <Button type="button" variant="ghost" disabled={busy} onClick={preview}>Preview impact</Button>
-        <Button type="button" variant="ghost" disabled={busy} onClick={() => save('draft')}>Save as draft</Button>
-        <Button type="submit" disabled={busy}>{existing && !isDraft ? 'Save new version' : 'Activate rule'}</Button>
+        <TourGuard><Button type="button" variant="ghost" disabled={busy} onClick={() => save('draft')}>Save as draft</Button></TourGuard>
+        <TourGuard><Button type="submit" disabled={busy}>{existing && !isDraft ? 'Save new version' : 'Activate rule'}</Button></TourGuard>
       </ActionBar>
     </form>
   )

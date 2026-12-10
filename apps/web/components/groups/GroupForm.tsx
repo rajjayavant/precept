@@ -10,6 +10,7 @@ import { LiveStatus } from '@/components/form/ErrorSummary'
 import { describedBy, Field, FormSection } from '@/components/form/Field'
 import { fromCondition, toCondition, type Meta } from '@/components/rules/builder/model'
 import { Button } from '@/components/ui/button'
+import { TourGuard } from '@/components/tour/TourGuard'
 import { Input } from '@/components/ui/input'
 import { api } from '@/lib/api'
 import { errorMessage, fieldErrors } from '@/lib/errors'
@@ -97,7 +98,7 @@ export function GroupForm({ meta, today, names, existing }: Props) {
       )}
       <ActionBar>
         <Button type="button" variant="ghost" disabled={busy} onClick={preview}>Preview impact</Button>
-        <Button type="submit" disabled={busy || !diffs}>{existing ? 'Save new version' : 'Create group'}</Button>
+        <TourGuard><Button type="submit" disabled={busy || !diffs}>{existing ? 'Save new version' : 'Create group'}</Button></TourGuard>
       </ActionBar>
     </form>
   )

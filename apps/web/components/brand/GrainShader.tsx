@@ -4,6 +4,15 @@ import { useRef } from 'react'
 import { GRAIN_BACKDROP, GRAIN_COLORS } from '@/lib/brand'
 import { useInView, usePageVisible, usePrefersReducedMotion } from '@/lib/motion'
 
+// Paper Shaders 0.0.84 makes a new noise-texture image on every render and awaits img.decode() without
+// a catch; a navigation mid-decode then surfaces as an unhandled "EncodingError: The source image cannot
+// be decoded". Harmless (the shader still draws), so swallow exactly that error, once per page.
+if (typeof window !== 'undefined' && !('__grainDecodeGuard' in window)) {
+  Object.defineProperty(window, '__grainDecodeGuard', { value: true })
+  window.addEventListener('unhandledrejection', (e) => {
+    if (e.reason instanceof DOMException && e.reason.name === 'EncodingError') e.preventDefault()
+  })
+}
 
 /** The animated Paper Shaders layer. Loaded lazily by GrainBand; frozen when off-screen, hidden or reduced-motion. */
 export default function GrainShader({ shape = 'wave' }: { shape?: 'wave' | 'blob' | 'corners' }) {
