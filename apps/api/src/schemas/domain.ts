@@ -1,0 +1,67 @@
+// zod schemas mirroring the core domain types. Output types are checked against core below.
+import type { Condition, Employee, Group, Rule } from '@hr/core'
+import { z } from 'zod'
+import { id, isoDate } from './common'
+
+const OPERATORS = ['eq', 'neq', 'in', 'notIn', 'gt', 'gte', 'lt', 'lte', 'isEmpty', 'isNotEmpty'] as const
+
+export const conditionSchema: z.ZodType<Condition> = z.lazy(() =>
+  z.union([
+    z.strictObject({ all: z.array(conditionSchema) }),
+    z.strictObject({ any: z.array(conditionSchema) }),
+    z.strictObject({ not: conditionSchema }),
+    z.strictObject({ attribute: z.string().min(1), operator: z.enum(OPERATORS), value: z.unknown().optional() }),
+    z.strictObject({ inGroup: id }),
+    z.strictObject({ employeeIn: z.array(id) }),
+  ]),
+)
+
+const nullableText = z.string().nullable().default(null)
+
+export const employeeFields = {
+  name: z.string().min(1), email: z.string().email(), joinDate: isoDate, exitDate: isoDate.nullable().default(null),
+  status: z.enum(['pre_hire', 'active', 'on_leave', 'terminated']), title: z.string().min(1), level: z.string().min(1),
+  department: z.string().min(1), employmentType: z.enum(['full_time', 'part_time', 'contractor']),
+  payType: z.enum(['hourly', 'salaried']), legalEntity: z.string().min(1), managerId: id.nullable().default(null),
+  workCountry: z.string().length(2), workState: nullableText, workCity: nullableText,
+  workArrangement: z.enum(['onsite', 'hybrid', 'remote']), homeCountry: z.string().length(2), homeState: nullableText,
+  custom: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])).default({}),
+  changeNote: nullableText,
+}
+
+export const employeeSchema = z.strictObject({
+  employeeId: id, validFrom: isoDate, validTo: isoDate.nullable().default(null), ...employeeFields,
+})
+
+/** Partial update: only the fields being changed, never defaults filled in. */
+export const employeeChangesSchema = z.strictObject(
+  Object.fromEntries(Object.entries(employeeFields).map(([k, v]) => [k, v.optional()])) as {
+    [K in keyof typeof employeeFields]: z.ZodOptional<(typeof employeeFields)[K]>
+  },
+).refine((o) => Object.keys(o).length > 0, 'Change at least one field')
+
+const ruleFields = {
+  ruleKey: id.regex(/^[a-z0-9_]+$/, 'Use lowercase letters, digits and underscores'),
+  name: z.string().min(1), policyId: id, condition: conditionSchema,
+  effect: z.enum(['include', 'exclude']).default('include'), priority: z.number().int(),
+  isOverride: z.boolean().default(false), validFrom: isoDate, validTo: isoDate.nullable().default(null),
+  status: z.enum(['draft', 'active']).default('active'),
+}
+
+/** POST /rules: the server assigns ruleId, version, createdBy and createdAt. */
+export const ruleInputSchema = z.strictObject(ruleFields)
+
+export const ruleSchema = z.strictObject({
+  ...ruleFields, ruleId: id, version: z.number().int().positive(), createdBy: id, createdAt: z.string(),
+})
+
+export const groupSchema = z.strictObject({
+  groupId: id.regex(/^[a-z0-9-]+$/, 'Use lowercase letters, digits and dashes'), validFrom: isoDate,
+  validTo: isoDate.nullable().default(null), name: z.string().min(1), description: nullableText,
+  condition: conditionSchema.nullable().default(null),
+})
+
+// Compile-time checks that the schemas produce the core types.
+type Equal<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
+const checks: [Equal<z.output<typeof employeeSchema>, Employee>, Equal<z.output<typeof ruleSchema>, Rule>, Equal<z.output<typeof groupSchema>, Group>] = [true, true, true]
+void checks

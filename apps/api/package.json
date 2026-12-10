@@ -4,14 +4,20 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --port 3001 --ip 127.0.0.1 --show-interactive-dev-session=false",
-    "db:migrate": "wrangler d1 migrations apply DB --local",
-    "db:seed": "wrangler d1 execute DB --local --file ../../packages/db/seed.sql",
+    "dev": "APP_TODAY=${APP_TODAY:-2026-12-10} bun --watch src/server.ts",
+    "dev:worker": "wrangler dev --port 8788 --local --show-interactive-dev-session=false",
+    "db:local:d1": "rm -rf .wrangler/state/v3/d1 && CI=1 wrangler d1 migrations apply DB --local && wrangler d1 execute DB --local --file ../../packages/db/seed/seed.sql",
+    "deploy": "wrangler deploy",
+    "db:remote:migrate": "wrangler d1 migrations apply DB --remote",
+    "db:remote:seed": "wrangler d1 execute DB --remote --file ../../packages/db/seed/seed.sql",
     "typecheck": "tsc -p ."
   },
   "dependencies": {
+    "@hono/zod-validator": "^0.9.1",
     "@hr/core": "workspace:*",
-    "hono": "^5.0.1"
+    "@hr/db": "workspace:*",
+    "hono": "^5.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261208.1",

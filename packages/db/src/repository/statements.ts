@@ -33,7 +33,15 @@ export const statements = {
   insertGroup: (g: Group) => insert('groups', groupToRow(g)),
   updateGroup: (g: Group) => updateByKey('groups', groupToRow(g), ['group_id', 'valid_from']),
 
+  /** A record closed on its own start date (replaced the same day) is deleted rather than kept empty. */
+  deleteGroup: (g: Group): SqlStatement => ({
+    sql: 'DELETE FROM groups WHERE group_id = ? AND valid_from = ?', params: [g.groupId, g.validFrom],
+  }),
+
   insertPick: (p: GroupPick) => insert('group_picks', pickToRow(p)),
+  deletePick: (p: GroupPick): SqlStatement => ({
+    sql: 'DELETE FROM group_picks WHERE group_id = ? AND employee_id = ? AND valid_from = ?', params: [p.groupId, p.employeeId, p.validFrom],
+  }),
   updatePick: (p: GroupPick) => updateByKey('group_picks', pickToRow(p), ['group_id', 'employee_id', 'valid_from']),
 
   /** Categories go in before policies with no default (the FK is circular); see setCategoryDefault. */

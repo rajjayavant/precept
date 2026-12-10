@@ -1,0 +1,30 @@
+// Request bodies and query strings, one schema per endpoint shape.
+import { z } from 'zod'
+import { actorId, id, isoDate } from './common'
+import { conditionSchema, employeeChangesSchema, employeeSchema, groupSchema, ruleInputSchema, ruleSchema } from './domain'
+
+const ids = z.array(id).default([])
+
+export const changeSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('employee_added'), employee: employeeSchema }),
+  z.strictObject({ type: z.literal('employee_updated'), employeeId: id, changes: employeeChangesSchema, effectiveFrom: isoDate }),
+  z.strictObject({ type: z.literal('rule_saved'), rule: ruleSchema }),
+  z.strictObject({ type: z.literal('rule_ended'), ruleKey: id, effectiveFrom: isoDate }),
+  z.strictObject({ type: z.literal('group_saved'), group: groupSchema }),
+  z.strictObject({ type: z.literal('group_picks_changed'), groupId: id, include: ids, exclude: ids, remove: ids, effectiveFrom: isoDate, actorId }),
+])
+
+export const previewBody = z.strictObject({ change: changeSchema })
+export const resolveBody = z.strictObject({ employeeIds: z.array(id).min(1).max(500), date: isoDate.optional() })
+export const addEmployeeBody = z.strictObject({ employee: employeeSchema, actorId })
+export const updateEmployeeBody = z.strictObject({ changes: employeeChangesSchema, effectiveFrom: isoDate, actorId })
+export const saveRuleBody = z.strictObject({ rule: ruleInputSchema, actorId })
+export const endRuleBody = z.strictObject({ effectiveFrom: isoDate, actorId })
+export const saveGroupBody = z.strictObject({ group: groupSchema, actorId })
+export const picksBody = z.strictObject({ include: ids, exclude: ids, remove: ids, effectiveFrom: isoDate, actorId })
+export const reconcileBody = z.strictObject({ from: isoDate, to: isoDate }).refine((b) => b.from <= b.to, '"from" must not be after "to"')
+export const rulesQuery = z.object({ category: z.string().optional() })
+export const changesQuery = z.object({
+  objectType: z.enum(['employee', 'group', 'group_pick', 'policy', 'rule', 'assignment']), objectId: id,
+})
+export { conditionSchema }

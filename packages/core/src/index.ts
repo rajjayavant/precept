@@ -25,4 +25,3 @@ export { matchingEmployees } from './engine/impact'
 export { validateRule } from './validation/rules'
 export { validateGroup } from './validation/groups'
 
-export { fullName } from './compat/scaffold' // removed with the API rewrite
