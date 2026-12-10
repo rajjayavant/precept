@@ -2,7 +2,7 @@
 import type { AssignmentDiff, Change, ChangeLogEntry, Employee, EmployeeChanges, Explanation, Group, ResolveResult, Rule } from '@hr/core'
 import type {
   ApiErrorBody, AttributeMeta, CategoryView, EmployeeDetail, EmployeeListItem, GroupDetail, GroupMember, GroupView, OperatorMeta, Person,
-  RuleCategoryView, RuleView, StoredAssignment, WriteResult,
+  RuleCategoryView, RuleInput, RuleVersionView, StoredAssignment, WriteResult,
 } from './types'
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8787'
@@ -45,7 +45,7 @@ export const api = {
     request<ChangeLogEntry[]>(`/changes?objectType=${enc(objectType)}&objectId=${enc(objectId)}`),
   categories: () => request<CategoryView[]>('/categories'),
   rules: () => request<RuleCategoryView[]>('/rules'),
-  ruleVersions: (ruleKey: string) => request<RuleView[]>(`/rules/${enc(ruleKey)}`),
+  ruleVersions: (ruleKey: string) => request<RuleVersionView[]>(`/rules/${enc(ruleKey)}`),
   groups: (date?: string) => request<GroupView[]>(`/groups${q(date)}`),
   group: (id: string, date?: string) => request<GroupDetail>(`/groups/${enc(id)}${q(date)}`),
   groupMembers: (id: string, date?: string) => request<GroupMember[]>(`/groups/${enc(id)}/members${q(date)}`),
@@ -62,6 +62,8 @@ export const api = {
     request<WriteResult>('/groups', { method: 'POST', body: { group, ...picks } }),
   changePicks: (groupId: string, picks: { include?: string[]; exclude?: string[]; remove?: string[]; effectiveFrom: string }) =>
     request<WriteResult>(`/groups/${enc(groupId)}/picks`, { method: 'POST', body: picks }),
-  saveRule: (rule: Omit<Rule, 'ruleId' | 'version' | 'createdAt' | 'createdBy'>) =>
-    request<WriteResult>('/rules', { method: 'POST', body: { rule } }),
+  /** Without ruleKey: a new rule. With one: the next version of it. */
+  saveRule: (rule: RuleInput) => request<WriteResult>('/rules', { method: 'POST', body: { rule } }),
+  endRule: (ruleKey: string, effectiveFrom: string) => request<WriteResult>(`/rules/${enc(ruleKey)}/end`, { method: 'POST', body: { effectiveFrom } }),
+  discardDraft: (ruleKey: string) => request<WriteResult>(`/rules/${enc(ruleKey)}/discard-draft`, { method: 'POST', body: {} }),
 }

@@ -48,16 +48,20 @@ export const employeeChangesSchema = z.strictObject(
   },
 ).refine((o) => Object.keys(o).length > 0, 'Change at least one field')
 
+const ruleKey = id.regex(/^[a-z0-9_]+$/, 'Use lowercase letters, digits and underscores')
 const ruleFields = {
-  ruleKey: id.regex(/^[a-z0-9_]+$/, 'Use lowercase letters, digits and underscores'),
+  ruleKey,
   name: z.string().min(1), policyId: id, condition: conditionSchema,
   effect: z.enum(['include', 'exclude']).default('include'), priority: z.number().int(),
   isOverride: z.boolean().default(false), validFrom: isoDate, validTo: isoDate.nullable().default(null),
   status: z.enum(['draft', 'active']).default('active'),
 }
 
-/** POST /rules: the server assigns ruleId, version, createdBy and createdAt. */
-export const ruleInputSchema = z.strictObject(ruleFields)
+/**
+ * POST /rules: the server assigns ruleId, version, createdBy and createdAt. Without ruleKey it is
+ * a new rule (the server generates the key); with one, the next version of that rule.
+ */
+export const ruleInputSchema = z.strictObject({ ...ruleFields, ruleKey: ruleKey.optional() })
 
 export const ruleSchema = z.strictObject({
   ...ruleFields, ruleId: id, version: z.number().int().positive(), createdBy: id, createdAt: z.string(),

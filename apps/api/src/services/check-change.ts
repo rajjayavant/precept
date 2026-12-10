@@ -27,6 +27,9 @@ export function checkChange(data: Dataset, change: Change): Dataset {
     case 'rule_ended':
       if (!data.rules.some((r) => r.ruleKey === change.ruleKey)) throw notFound(`Rule "${change.ruleKey}" not found`)
       break
+    case 'rule_draft_discarded':
+      if (!data.rules.some((r) => r.ruleKey === change.ruleKey && r.status === 'draft')) throw notFound(`Rule "${change.ruleKey}" has no draft`)
+      break
     case 'group_saved': {
       const errors = validateGroup(data, change.group, change.include ?? [])
       if (errors.length) throw badRequest('The group is not valid', errors)

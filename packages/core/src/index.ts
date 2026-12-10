@@ -25,4 +25,5 @@ export { matchingEmployees } from './engine/impact'
 export { validateRule } from './validation/rules'
 export { validateGroup } from './validation/groups'
 export { conditionGroupRefs } from './engine/conditions'
+export { ruleVersionId } from './engine/rule-ids'
 

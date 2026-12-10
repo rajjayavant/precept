@@ -70,7 +70,7 @@ describe('write path', () => {
   test('POST /rules with a duplicate priority is a 400 with details', async () => {
     const { call } = await testApp()
     const res = await call<{ error: { code: string; details: { field: string; message: string }[] } }>('POST', '/rules', { rule: {
-      ruleKey: 'github_for_design', name: 'Design gets GitHub', policyId: 'pol_app_github', priority: 10,
+      name: 'Design gets GitHub', policyId: 'pol_app_github', priority: 10,
       condition: { attribute: 'department', operator: 'eq', value: 'Design' }, validFrom: '2026-12-10',
     } })
     expect(res.status).toBe(400)
@@ -79,7 +79,7 @@ describe('write path', () => {
 
   test('a draft rule changes no assignments, but /preview shows its impact', async () => {
     const { call, repo } = await testApp()
-    const rule = { ruleKey: 'notion_ai_engineering', name: 'Notion AI for Engineering', policyId: 'pol_app_notion_ai', priority: 60,
+    const rule = { name: 'Notion AI for Engineering', policyId: 'pol_app_notion_ai', priority: 60,
       condition: { attribute: 'department', operator: 'eq', value: 'Engineering' }, validFrom: '2026-12-10', status: 'draft' }
     const before = await repo.tableCounts()
     const saved = await call<WriteResult>('POST', '/rules', { rule })
@@ -90,7 +90,7 @@ describe('write path', () => {
     expect(after.rules).toBe(before.rules + 1)
 
     const preview = await call<AssignmentDiff[]>('POST', '/preview', { change: { type: 'rule_saved', rule: {
-      ...rule, ruleId: 'rule_notion_ai_engineering_v2', version: 2, createdBy: 'usr_hr', createdAt: '2026-12-10T00:00:00Z',
+      ...rule, ruleKey: saved.body.change.objectId, ruleId: 'rule_preview_v2', version: 2, createdBy: 'usr_hr', createdAt: '2026-12-10T00:00:00Z',
     } } })
     expect(preview.body.map((d) => [d.employeeId, d.gained.map((g) => g.policyName)])).toEqual([
       ['emp_arjun', ['Notion AI']], ['emp_wei', ['Notion AI']],
@@ -100,11 +100,12 @@ describe('write path', () => {
   test('activating a rule assigns it from its start date', async () => {
     const { call } = await testApp()
     const res = await call<WriteResult>('POST', '/rules', { rule: {
-      ruleKey: 'notion_ai_engineering', name: 'Notion AI for Engineering', policyId: 'pol_app_notion_ai', priority: 60,
+      name: 'Notion AI for Engineering', policyId: 'pol_app_notion_ai', priority: 60,
       condition: { attribute: 'department', operator: 'eq', value: 'Engineering' }, validFrom: '2026-12-01',
     } })
     expect(res.status).toBe(201)
-    expect(res.body.change).toMatchObject({ objectType: 'rule', objectId: 'notion_ai_engineering', action: 'created' })
+    expect(res.body.change).toMatchObject({ objectType: 'rule', action: 'created' })
+    expect(res.body.change.objectId).toMatch(/^rule_[a-z0-9]+$/)
     expect(res.body.writes.opened.map((o) => o.policyId)).toEqual(['pol_app_notion_ai', 'pol_app_notion_ai'])
   })
 

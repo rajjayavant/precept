@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { PageHeader } from '@/components/PageHeader'
 import { api } from '@/lib/api'
-import { RuleBuilder } from './builder'
+import { RuleBuilder } from '@/components/rules/builder/RuleBuilder'
 
 export const metadata: Metadata = { title: 'New rule' }
 

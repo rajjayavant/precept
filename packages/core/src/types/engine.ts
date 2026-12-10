@@ -46,6 +46,8 @@ export type Change =
   | { type: 'employee_updated'; employeeId: Id; changes: EmployeeChanges; effectiveFrom: ISODate }
   | { type: 'rule_saved'; rule: Rule } // new rule, or new version of an existing ruleKey
   | { type: 'rule_ended'; ruleKey: Id; effectiveFrom: ISODate }
+  /** Removes the unsaved draft of a rule. Drafts are never in effect, so nobody's policies change. */
+  | { type: 'rule_draft_discarded'; ruleKey: Id; effectiveFrom: ISODate }
   /** New group, or a new record of an existing groupId. A new group can start with picks (from group.validFrom). */
   | { type: 'group_saved'; group: Group; include?: Id[]; exclude?: Id[]; actorId?: Id }
   | { type: 'group_picks_changed'; groupId: Id; include: Id[]; exclude: Id[]; remove: Id[]; effectiveFrom: ISODate; actorId: Id }

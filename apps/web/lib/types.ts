@@ -9,6 +9,8 @@ export interface EmployeeDetail { record: Employee; history: Employee[] }
 export type StoredAssignment = Assignment & { policyName: string }
 export type CategoryView = PolicyCategory & { policies: (Policy & { assignees: number })[] }
 export type RuleView = Rule & { policyName: string; conditionText: string; inEffect: boolean; matchCount: number }
+export type RuleVersionView = RuleView & { createdByName: string }
+export type RuleInput = Omit<Rule, 'ruleId' | 'version' | 'createdAt' | 'createdBy' | 'ruleKey'> & { ruleKey?: string }
 export interface RuleCategoryView {
   categoryKey: string; label: string; limit: 'one' | 'many'; required: boolean
   defaultPolicy: Policy | null; rules: RuleView[]

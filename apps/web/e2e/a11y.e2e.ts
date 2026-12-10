@@ -54,6 +54,14 @@ test('axe: add people dialog with a preview', async ({ page }, info) => {
   await audit(page, `${info.project.name} add-people`)
 })
 
+test('axe: end rule dialog with a preview', async ({ page }, info) => {
+  await page.goto('/rules/senior_vacation')
+  await page.getByRole('button', { name: 'End rule' }).click()
+  await page.getByRole('button', { name: 'Preview impact' }).click()
+  await expect(page.getByText('Preview ready')).toBeVisible()
+  await audit(page, `${info.project.name} end-rule`)
+})
+
 test('skip link is the first focusable element', async ({ page }) => {
   await page.goto('/employees')
   await page.keyboard.press('Tab')

@@ -25,6 +25,10 @@ function describe(before: Dataset, after: Dataset, change: Change): Described {
       const find = (d: Dataset) => d.rules.filter((r) => r.ruleKey === change.ruleKey).sort((a, b) => b.version - a.version)[0] ?? null
       return { objectType: 'rule', objectId: change.ruleKey, action: 'ended', before: find(before), after: find(after), note }
     }
+    case 'rule_draft_discarded': {
+      const draft = before.rules.find((r) => r.ruleKey === change.ruleKey && r.status === 'draft') ?? null
+      return { objectType: 'rule', objectId: change.ruleKey, action: 'ended', before: draft, after: null, note: 'Draft discarded' }
+    }
     case 'group_saved': {
       const previous = before.groups.filter((g) => g.groupId === change.group.groupId).sort((a, b) => (a.validFrom < b.validFrom ? 1 : -1))[0] ?? null
       return { objectType: 'group', objectId: change.group.groupId, action: previous ? 'updated' : 'created', before: previous, after: change.group, note }

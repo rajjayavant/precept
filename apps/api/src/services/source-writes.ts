@@ -1,6 +1,6 @@
 // Statements that turn the stored source tables from `before` into `after` (the result of
 // applyChange). applyChange only appends records or rewrites existing ones (closing them),
-// so a keyed diff is enough. Updates go first so a record is closed before its successor
+// so a keyed diff is enough (rules can also lose a draft). Deletes, then updates go first so a record is closed before its successor
 // is inserted (one open record per id is enforced by a unique index).
 import type { Dataset } from '@hr/core'
 import { statements as st, type SqlStatement } from '@hr/db'
@@ -11,13 +11,16 @@ const emptied = (r: Dated) => r.validTo !== null && r.validTo <= r.validFrom
 
 function diff<T>(before: readonly T[], after: readonly T[], key: (t: T) => string) {
   const old = new Map(before.map((b) => [key(b), JSON.stringify(b)]))
+  const kept = new Set(after.map(key))
   return {
+    removed: before.filter((b) => !kept.has(key(b))),
     inserted: after.filter((a) => !old.has(key(a))),
     updated: after.filter((a) => old.has(key(a)) && old.get(key(a)) !== JSON.stringify(a)),
   }
 }
 
 export function sourceStatements(before: Dataset, after: Dataset): SqlStatement[] {
+  const deletes: SqlStatement[] = []
   const updates: SqlStatement[] = []
   const inserts: SqlStatement[] = []
   const categoryOf = (policyId: string) => after.policies.find((p) => p.policyId === policyId)?.categoryKey ?? ''
@@ -27,6 +30,7 @@ export function sourceStatements(before: Dataset, after: Dataset): SqlStatement[
   inserts.push(...employees.inserted.map(st.insertEmployee))
 
   const rules = diff(before.rules, after.rules, (r) => r.ruleId)
+  deletes.push(...rules.removed.map((r) => st.deleteRule(r.ruleId)))
   for (const r of rules.updated) {
     if (emptied(r)) throw conflict(`"${r.name}" v${r.version} starts on ${r.validFrom}; choose an effective date after that`)
     updates.push(st.updateRule(r, categoryOf(r.policyId)))
@@ -41,5 +45,5 @@ export function sourceStatements(before: Dataset, after: Dataset): SqlStatement[
   updates.push(...picks.updated.map((p) => (emptied(p) ? st.deletePick(p) : st.updatePick(p))))
   inserts.push(...picks.inserted.map(st.insertPick))
 
-  return [...updates, ...inserts]
+  return [...deletes, ...updates, ...inserts]
 }

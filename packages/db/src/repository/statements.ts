@@ -53,6 +53,8 @@ export const statements = {
 
   insertRule: (r: Rule, categoryKey: string) => insert('rules', ruleToRow(r, categoryKey)),
   updateRule: (r: Rule, categoryKey: string) => updateByKey('rules', ruleToRow(r, categoryKey), ['rule_id']),
+  /** Only drafts are ever deleted (replaced or discarded); they never have assignments. */
+  deleteRule: (ruleId: Id): SqlStatement => ({ sql: 'DELETE FROM rules WHERE rule_id = ?', params: [ruleId] }),
 
   insertUser: (u: User) => insert('users', userToRow(u)),
 

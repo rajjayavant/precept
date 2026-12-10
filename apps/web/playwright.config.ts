@@ -7,6 +7,7 @@ const channel = process.env.PW_CHANNEL ?? 'chrome'
 export default defineConfig({
   testDir: './e2e',
   testMatch: '**/*.e2e.ts',
+  globalSetup: './e2e/warmup.ts',
   fullyParallel: true,
   workers: 4,
   reporter: [['list']],

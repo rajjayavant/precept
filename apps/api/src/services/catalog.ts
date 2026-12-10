@@ -53,10 +53,12 @@ export function catalogService({ repo, dataset, today }: { repo: Repository; dat
         }))
     },
 
+    /** Every version, newest first, with who saved it. */
     async ruleVersions(ruleKey: Id) {
-      const [data, versions] = await Promise.all([dataset.load(), repo.ruleVersions(ruleKey)])
+      const [data, versions, users] = await Promise.all([dataset.load(), repo.ruleVersions(ruleKey), repo.users()])
       if (versions.length === 0) throw notFound(`Rule "${ruleKey}" not found`)
-      return versions.map((r) => ruleView(data, r, today()))
+      const userName = (id: Id) => users.find((u) => u.userId === id)?.name ?? id
+      return versions.map((r) => ({ ...ruleView(data, r, today()), createdByName: userName(r.createdBy) }))
     },
 
     /** Current people for pickers (manager, employeeIn). */

@@ -35,6 +35,8 @@ export function impactedEmployees(before: Dataset, after: Dataset, change: Chang
       return ruleMatchers([before, after], change.rule.ruleKey, date)
     case 'rule_ended':
       return ruleMatchers([before, after], change.ruleKey, date)
+    case 'rule_draft_discarded':
+      return []
     case 'group_saved':
       return uniqueSorted([...groupAffected([before, after], change.group.groupId, date), ...(change.include ?? []), ...(change.exclude ?? [])])
     case 'group_picks_changed':

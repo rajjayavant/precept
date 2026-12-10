@@ -21,12 +21,17 @@ export function applyChange(data: Dataset, change: Change): Dataset {
 
     case 'rule_saved': {
       const { rule } = change
+      // A rule has at most one draft: saving a new version (draft or active) replaces it.
+      const withoutDraft = data.rules.filter((r) => !(r.ruleKey === rule.ruleKey && r.status === 'draft'))
       // A draft is not in effect, so saving one leaves the active version alone.
       const rules = rule.status === 'active'
-        ? closeOn(data.rules, (r) => r.ruleKey === rule.ruleKey && r.status === 'active', rule.validFrom)
-        : data.rules
+        ? closeOn(withoutDraft, (r) => r.ruleKey === rule.ruleKey && r.status === 'active', rule.validFrom)
+        : withoutDraft
       return { ...data, rules: [...rules, rule] }
     }
+
+    case 'rule_draft_discarded':
+      return { ...data, rules: data.rules.filter((r) => !(r.ruleKey === change.ruleKey && r.status === 'draft')) }
 
     case 'rule_ended': {
       const inEffect = data.rules.some((r) => r.ruleKey === change.ruleKey && r.status === 'active' && isOnDate(r.validFrom, r.validTo, change.effectiveFrom))

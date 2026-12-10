@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input'
 
 export interface WhenValues { name: string; priority: string; validFrom: string; validTo: string; isOverride: boolean }
 
-export function WhenSection({ v, errors, onChange }: { v: WhenValues; errors: Record<string, string>; onChange: (patch: Partial<WhenValues>) => void }) {
+export function WhenSection({ v, errors, onChange, editing }: { v: WhenValues; errors: Record<string, string>; onChange: (patch: Partial<WhenValues>) => void; editing?: boolean }) {
   const pHint = 'Lower numbers win when several rules match.'
   return (
     <FormSection title="When and priority" description="Name the rule, choose when it applies and how it ranks.">
@@ -24,8 +24,8 @@ export function WhenSection({ v, errors, onChange }: { v: WhenValues; errors: Re
         </label>
         <p id="isOverride-hint" className="text-caption text-fg-muted">Beats every normal rule. Must name specific people.</p>
       </div>
-      <Field id="validFrom" label="Starts" error={errors.validFrom}>
-        <DateInput id="validFrom" value={v.validFrom} onChange={(validFrom) => onChange({ validFrom })} invalid={!!errors.validFrom} describedBy={describedBy('validFrom', errors.validFrom)} />
+      <Field id="validFrom" label={editing ? 'Effective from' : 'Starts'} hint={editing ? 'The new version applies from this date. Earlier dates keep the current one.' : undefined} error={errors.validFrom}>
+        <DateInput id="validFrom" value={v.validFrom} onChange={(validFrom) => onChange({ validFrom })} invalid={!!errors.validFrom} describedBy={describedBy('validFrom', errors.validFrom, editing ? 'hint' : undefined)} />
       </Field>
       <Field id="validTo" label="Ends (optional)" hint="Leave empty to keep it running" error={errors.validTo}>
         <DateInput id="validTo" value={v.validTo} optional onChange={(validTo) => onChange({ validTo })} invalid={!!errors.validTo} describedBy={describedBy('validTo', errors.validTo, 'hint')} />

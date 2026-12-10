@@ -9,6 +9,7 @@ export const PAGES = [
   { name: 'rules', path: '/rules' },
   { name: 'rule-versions', path: '/rules/senior_vacation' },
   { name: 'rule-new', path: '/rules/new' },
+  { name: 'rule-edit', path: '/rules/senior_vacation/edit' },
   { name: 'groups', path: '/groups' },
   { name: 'group', path: '/groups/engineering-leads' },
   { name: 'group-definition', path: '/groups/engineering-leads?tab=definition' },

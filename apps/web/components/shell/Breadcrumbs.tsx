@@ -5,8 +5,6 @@ import { usePathname } from 'next/navigation'
 
 interface Crumb { label: string; href: string }
 
-const pretty = (key: string) => { const s = key.replace(/_/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1) }
-
 function crumbsFor(path: string, names: Record<string, string>): Crumb[] {
   const [section, id, sub] = path.split('/').filter(Boolean)
   if (section === 'employees') {
@@ -21,7 +19,10 @@ function crumbsFor(path: string, names: Record<string, string>): Crumb[] {
   if (section === 'rules') {
     const out: Crumb[] = [{ label: 'Rules', href: '/rules' }]
     if (id === 'new') out.push({ label: 'New rule', href: path })
-    else if (id) out.push({ label: pretty(id), href: path })
+    else if (id) {
+      out.push({ label: names[id] ?? 'Rule', href: `/rules/${id}` })
+      if (sub === 'edit') out.push({ label: 'Edit', href: path })
+    }
     return out
   }
   if (section === 'groups') {
