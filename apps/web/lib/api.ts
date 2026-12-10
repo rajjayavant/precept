@@ -1,0 +1,60 @@
+// Typed HTTP client for the API. Used by server components and client forms alike.
+import type { AssignmentDiff, Change, ChangeLogEntry, Employee, EmployeeChanges, Explanation, ResolveResult, Rule } from '@hr/core'
+import type {
+  ApiErrorBody, AttributeMeta, CategoryView, EmployeeDetail, EmployeeListItem, GroupView, OperatorMeta, Person,
+  RuleCategoryView, RuleView, StoredAssignment, WriteResult,
+} from './types'
+
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8787'
+
+export class ApiError extends Error {
+  constructor(readonly status: number, readonly code: string, message: string, readonly details?: unknown) {
+    super(message)
+  }
+}
+
+const isErrorBody = (v: unknown): v is ApiErrorBody =>
+  typeof v === 'object' && v !== null && 'error' in v && typeof (v as { error: unknown }).error === 'object'
+
+async function request<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    method: init?.method ?? 'GET',
+    headers: init?.body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: init?.body === undefined ? undefined : JSON.stringify(init.body),
+    cache: 'no-store',
+  })
+  const body: unknown = await res.json().catch(() => null)
+  if (!res.ok) {
+    if (isErrorBody(body)) throw new ApiError(res.status, body.error.code, body.error.message, body.error.details)
+    throw new ApiError(res.status, 'http_error', `Request failed (${res.status})`)
+  }
+  return body as T
+}
+
+const q = (date?: string) => (date ? `?date=${encodeURIComponent(date)}` : '')
+const enc = encodeURIComponent
+
+export const api = {
+  health: () => request<{ ok: true; today: string }>('/health'),
+  employees: (date?: string) => request<EmployeeListItem[]>(`/employees${q(date)}`),
+  employee: (id: string, date?: string) => request<EmployeeDetail>(`/employees/${enc(id)}${q(date)}`),
+  policies: (id: string, date?: string) => request<ResolveResult>(`/employees/${enc(id)}/policies${q(date)}`),
+  explain: (id: string, policyId: string, date?: string) => request<Explanation>(`/employees/${enc(id)}/policies/${enc(policyId)}/explain${q(date)}`),
+  assignments: (id: string) => request<StoredAssignment[]>(`/employees/${enc(id)}/assignments`),
+  changesFor: (objectType: ChangeLogEntry['objectType'], objectId: string) =>
+    request<ChangeLogEntry[]>(`/changes?objectType=${enc(objectType)}&objectId=${enc(objectId)}`),
+  categories: () => request<CategoryView[]>('/categories'),
+  rules: () => request<RuleCategoryView[]>('/rules'),
+  ruleVersions: (ruleKey: string) => request<RuleView[]>(`/rules/${enc(ruleKey)}`),
+  groups: (date?: string) => request<GroupView[]>(`/groups${q(date)}`),
+  attributes: () => request<AttributeMeta[]>('/meta/attributes'),
+  operators: () => request<OperatorMeta[]>('/meta/operators'),
+  people: () => request<Person[]>('/meta/people'),
+
+  preview: (change: Change) => request<AssignmentDiff[]>('/preview', { method: 'POST', body: { change } }),
+  addEmployee: (employee: Employee) => request<WriteResult>('/employees', { method: 'POST', body: { employee } }),
+  updateEmployee: (id: string, changes: EmployeeChanges, effectiveFrom: string) =>
+    request<WriteResult>(`/employees/${enc(id)}`, { method: 'PATCH', body: { changes, effectiveFrom } }),
+  saveRule: (rule: Omit<Rule, 'ruleId' | 'version' | 'createdAt' | 'createdBy'>) =>
+    request<WriteResult>('/rules', { method: 'POST', body: { rule } }),
+}
