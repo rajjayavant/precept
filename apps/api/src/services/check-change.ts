@@ -28,8 +28,10 @@ export function checkChange(data: Dataset, change: Change): Dataset {
       if (!data.rules.some((r) => r.ruleKey === change.ruleKey)) throw notFound(`Rule "${change.ruleKey}" not found`)
       break
     case 'group_saved': {
-      const errors = validateGroup(data, change.group)
+      const errors = validateGroup(data, change.group, change.include ?? [])
       if (errors.length) throw badRequest('The group is not valid', errors)
+      const unknown = [...(change.include ?? []), ...(change.exclude ?? [])].filter((id) => !hasEmployee(data, id))
+      if (unknown.length) throw badRequest('Unknown employees', unknown.map((id) => ({ field: 'employeeId', message: `Employee "${id}" does not exist` })))
       break
     }
     case 'group_picks_changed': {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import type { Dataset, Group } from '../src/index'
-import { groupMembersOn, validateGroup } from '../src/index'
+import { applyChange, groupMembersOn, impactedEmployees, validateGroup } from '../src/index'
 import { sampleData } from '../src/fixtures/sample'
 import { resolveOne } from './helpers'
 
@@ -37,7 +37,7 @@ describe('groups', () => {
     const a = group('loop-a', { any: [{ inGroup: 'loop-b' }, { attribute: 'department', operator: 'eq', value: 'Engineering' }] })
     const b = group('loop-b', { inGroup: 'loop-a' })
     const data = withGroups(a, b)
-    expect(validateGroup(withGroups(a), b).map((e) => e.message).join()).toContain('loop')
+    expect(validateGroup(withGroups(a), b).map((e) => e.message).join()).toContain(`This group can't include "loop-a", because that group already includes this one`)
     expect(groupMembersOn(data, 'loop-a', '2026-12-10')).toEqual([])
     expect(groupMembersOn(data, 'loop-b', '2026-12-10')).toEqual([])
     // A group that merely depends on a cyclic group still evaluates (to no members).
@@ -57,5 +57,16 @@ describe('groups', () => {
     const benPicked = { ...sampleData, groupPicks: [...sampleData.groupPicks, { groupId: 'pilot-program', employeeId: 'emp_ben', mode: 'include' as const, validFrom: '2025-01-01', validTo: null, addedBy: 'x' }] }
     expect(groupMembersOn(benPicked, 'pilot-program', '2026-08-30')).toContain('emp_ben')
     expect(groupMembersOn(benPicked, 'pilot-program', '2026-08-31')).not.toContain('emp_ben')
+  })
+
+  test('a new group can be created with picks in the same change', () => {
+    const g: Group = { groupId: 'onboarding-buddies', validFrom: '2026-12-01', validTo: null, name: 'Onboarding buddies', description: null, condition: null }
+    expect(validateGroup(sampleData, g).map((e) => e.message)).toEqual(['Add a condition or pick at least one person'])
+    expect(validateGroup(sampleData, g, ['emp_tom'])).toEqual([])
+    const change = { type: 'group_saved' as const, group: g, include: ['emp_tom'], exclude: [], actorId: 'usr_hr' }
+    const after = applyChange(sampleData, change)
+    expect(groupMembersOn(after, 'onboarding-buddies', '2026-12-10')).toEqual(['emp_tom'])
+    expect(after.groupPicks.at(-1)).toEqual({ groupId: 'onboarding-buddies', employeeId: 'emp_tom', mode: 'include', validFrom: '2026-12-01', validTo: null, addedBy: 'usr_hr' })
+    expect(impactedEmployees(sampleData, after, change)).toEqual(['emp_tom'])
   })
 })

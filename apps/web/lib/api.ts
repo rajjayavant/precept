@@ -1,7 +1,7 @@
 // Typed HTTP client for the API. Used by server components and client forms alike.
-import type { AssignmentDiff, Change, ChangeLogEntry, Employee, EmployeeChanges, Explanation, ResolveResult, Rule } from '@hr/core'
+import type { AssignmentDiff, Change, ChangeLogEntry, Employee, EmployeeChanges, Explanation, Group, ResolveResult, Rule } from '@hr/core'
 import type {
-  ApiErrorBody, AttributeMeta, CategoryView, EmployeeDetail, EmployeeListItem, GroupView, OperatorMeta, Person,
+  ApiErrorBody, AttributeMeta, CategoryView, EmployeeDetail, EmployeeListItem, GroupDetail, GroupMember, GroupView, OperatorMeta, Person,
   RuleCategoryView, RuleView, StoredAssignment, WriteResult,
 } from './types'
 
@@ -47,6 +47,8 @@ export const api = {
   rules: () => request<RuleCategoryView[]>('/rules'),
   ruleVersions: (ruleKey: string) => request<RuleView[]>(`/rules/${enc(ruleKey)}`),
   groups: (date?: string) => request<GroupView[]>(`/groups${q(date)}`),
+  group: (id: string, date?: string) => request<GroupDetail>(`/groups/${enc(id)}${q(date)}`),
+  groupMembers: (id: string, date?: string) => request<GroupMember[]>(`/groups/${enc(id)}/members${q(date)}`),
   attributes: () => request<AttributeMeta[]>('/meta/attributes'),
   operators: () => request<OperatorMeta[]>('/meta/operators'),
   people: () => request<Person[]>('/meta/people'),
@@ -55,6 +57,11 @@ export const api = {
   addEmployee: (employee: Employee) => request<WriteResult>('/employees', { method: 'POST', body: { employee } }),
   updateEmployee: (id: string, changes: EmployeeChanges, effectiveFrom: string) =>
     request<WriteResult>(`/employees/${enc(id)}`, { method: 'PATCH', body: { changes, effectiveFrom } }),
+  /** Without groupId: creates a new group (with optional picks). With one: a new record from group.validFrom. */
+  saveGroup: (group: Omit<Group, 'groupId'> & { groupId?: string }, picks: { include?: string[]; exclude?: string[] } = {}) =>
+    request<WriteResult>('/groups', { method: 'POST', body: { group, ...picks } }),
+  changePicks: (groupId: string, picks: { include?: string[]; exclude?: string[]; remove?: string[]; effectiveFrom: string }) =>
+    request<WriteResult>(`/groups/${enc(groupId)}/picks`, { method: 'POST', body: picks }),
   saveRule: (rule: Omit<Rule, 'ruleId' | 'version' | 'createdAt' | 'createdBy'>) =>
     request<WriteResult>('/rules', { method: 'POST', body: { rule } }),
 }

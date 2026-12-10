@@ -1,5 +1,5 @@
 'use client'
-import { ArrowRight, BookOpen, Plus, ScrollText, SunMoon, User, Users } from 'lucide-react'
+import { ArrowRight, BookOpen, Plus, ScrollText, SunMoon, User, Users, UsersRound } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Dialog as D } from 'radix-ui'
@@ -8,7 +8,7 @@ import { Keycap } from '@/components/brand/Keycap'
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { api } from '@/lib/api'
 import { setTheme } from '@/lib/theme'
-import type { Person } from '@/lib/types'
+import type { NamedGroup, Person } from '@/lib/types'
 import { usePalette } from './palette-context'
 
 interface RuleHit { ruleKey: string; name: string; category: string }
@@ -24,7 +24,7 @@ function Row({ icon, children, hint, onSelect, value }: { icon: ReactNode; child
 }
 
 /** ⌘K: jump to people and rules, or run an action. Keyboard first; also opened by the search button. */
-export function CommandPalette({ people }: { people: Person[] }) {
+export function CommandPalette({ people, groups }: { people: Person[]; groups: NamedGroup[] }) {
   const { open, setOpen } = usePalette()
   const router = useRouter()
   const [rules, setRules] = useState<RuleHit[] | null>(null)
@@ -54,16 +54,18 @@ export function CommandPalette({ people }: { people: Person[] }) {
           className="fixed top-[12vh] left-1/2 z-50 w-[min(640px,calc(100vw-1.5rem))] -translate-x-1/2 overflow-hidden rounded-2xl border bg-surface-3/92 backdrop-blur-[16px] data-[state=open]:animate-in data-[state=open]:fade-in-0"
         >
           <D.Title className="sr-only">Command palette</D.Title>
-          <D.Description className="sr-only">Search people and rules, or run an action. Use the arrow keys and Enter.</D.Description>
-          <Command label="Search people, rules and actions" loop className="bg-transparent **:data-[slot=command-input-wrapper]:h-12 **:data-[slot=command-input-wrapper]:px-4 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-micro [&_[cmdk-group-heading]]:text-fg-muted">
-            <CommandInput placeholder="Search people, rules and actions…" className="h-12 text-[15px] focus-visible:outline-none!" />
+          <D.Description className="sr-only">Search people, groups and rules, or run an action. Use the arrow keys and Enter.</D.Description>
+          <Command label="Search people, groups, rules and actions" loop className="bg-transparent **:data-[slot=command-input-wrapper]:h-12 **:data-[slot=command-input-wrapper]:px-4 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-micro [&_[cmdk-group-heading]]:text-fg-muted">
+            <CommandInput placeholder="Search people, groups, rules and actions…" className="h-12 text-[15px] focus-visible:outline-none!" />
             <CommandList className="max-h-[min(420px,60vh)] p-2">
               <CommandEmpty>No matches. Try a name or a rule.</CommandEmpty>
               <CommandGroup heading="Actions">
                 <Row value="Add employee" icon={<Plus className="size-4" />} hint={enter} onSelect={() => go('/employees/new')}>Add employee</Row>
                 <Row value="New rule" icon={<Plus className="size-4" />} hint={enter} onSelect={() => go('/rules/new')}>New rule</Row>
                 <Row value="Go to employees" icon={<Users className="size-4" />} hint={enter} onSelect={() => go('/employees')}>Go to employees</Row>
+                <Row value="New group" icon={<Plus className="size-4" />} hint={enter} onSelect={() => go('/groups/new')}>New group</Row>
                 <Row value="Go to rules" icon={<BookOpen className="size-4" />} hint={enter} onSelect={() => go('/rules')}>Go to rules</Row>
+                <Row value="Go to groups" icon={<UsersRound className="size-4" />} hint={enter} onSelect={() => go('/groups')}>Go to groups</Row>
                 <Row value="Toggle theme" icon={<SunMoon className="size-4" />} hint={enter}
                   onSelect={() => run(() => setTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light'))}>Switch theme</Row>
               </CommandGroup>
@@ -71,6 +73,12 @@ export function CommandPalette({ people }: { people: Person[] }) {
                 {people.map((p) => (
                   <Row key={p.employeeId} value={`person ${p.name}`} icon={<User className="size-4" />} onSelect={() => go(`/employees/${p.employeeId}`)}
                     hint={<span className="text-caption text-fg-muted">{p.employed ? 'Employee' : 'Not employed today'}</span>}>{p.name}</Row>
+                ))}
+              </CommandGroup>
+              <CommandGroup heading="Groups">
+                {groups.map((g) => (
+                  <Row key={g.groupId} value={`group ${g.name}`} icon={<UsersRound className="size-4" />} onSelect={() => go(`/groups/${g.groupId}`)}
+                    hint={<span className="text-caption text-fg-muted">Group</span>}>{g.name}</Row>
                 ))}
               </CommandGroup>
               <CommandGroup heading="Rules">

@@ -5,7 +5,8 @@ import {
   buildAssignmentTimeline, effectiveDateOf, impactedEmployees, preview, planTimelineWrites,
   type AssignmentDiff, type Change, type ChangeLogEntry, type Employee, type EmployeeChanges, type Group, type ISODate, type Id, type Rule,
 } from '@hr/core'
-import { statements as st, type Repository, type SqlClient } from '@hr/db'
+import { newId, statements as st, type Repository, type SqlClient } from '@hr/db'
+import { notFound } from '../lib/errors'
 import { assignmentStatements, noWrites, type AssignmentWrites } from './assignment-writes'
 import { changeEntry } from './change-entry'
 import { checkChange } from './check-change'
@@ -14,6 +15,7 @@ import { sourceStatements } from './source-writes'
 
 export interface WriteResult { change: ChangeLogEntry; diffs: AssignmentDiff[]; writes: AssignmentWrites }
 export type RuleInput = Omit<Rule, 'ruleId' | 'version' | 'createdAt' | 'createdBy'>
+export type GroupInput = Omit<Group, 'groupId'> & { groupId?: Id }
 
 interface Deps { db: SqlClient; repo: Repository; dataset: DatasetService; today: () => ISODate }
 
@@ -55,7 +57,13 @@ export function changeService({ db, repo, dataset, today }: Deps) {
       return applyAndReconcile({ type: 'rule_saved', rule }, actorId)
     },
     endRule: (ruleKey: Id, effectiveFrom: ISODate, actorId: Id) => applyAndReconcile({ type: 'rule_ended', ruleKey, effectiveFrom }, actorId),
-    saveGroup: (group: Group, actorId: Id) => applyAndReconcile({ type: 'group_saved', group }, actorId),
+    /** Without groupId: a new group (server-generated id), optionally with picks. With one: a new record of it. */
+    async saveGroup(input: GroupInput, picks: { include: Id[]; exclude: Id[] }, actorId: Id) {
+      const exists = input.groupId !== undefined && (await dataset.load()).groups.some((g) => g.groupId === input.groupId)
+      if (input.groupId !== undefined && !exists) throw notFound(`Group "${input.groupId}" not found`)
+      const group: Group = { ...input, groupId: input.groupId ?? newId('grp') }
+      return applyAndReconcile({ type: 'group_saved', group, ...picks, actorId }, actorId)
+    },
     changePicks: (groupId: Id, picks: { include: Id[]; exclude: Id[]; remove: Id[]; effectiveFrom: ISODate }, actorId: Id) =>
       applyAndReconcile({ type: 'group_picks_changed', groupId, ...picks, actorId }, actorId),
     /** Validates like a save, writes nothing. */

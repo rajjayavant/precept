@@ -24,4 +24,5 @@ export { employeeRecordOn, isEmployedOn } from './engine/records'
 export { matchingEmployees } from './engine/impact'
 export { validateRule } from './validation/rules'
 export { validateGroup } from './validation/groups'
+export { conditionGroupRefs } from './engine/conditions'
 

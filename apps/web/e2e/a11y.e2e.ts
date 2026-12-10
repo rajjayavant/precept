@@ -43,6 +43,17 @@ test('axe: command palette open (Ctrl+K and the search button)', async ({ page }
   await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeVisible()
 })
 
+test('axe: add people dialog with a preview', async ({ page }, info) => {
+  await page.goto('/groups/pilot-program')
+  await page.getByRole('button', { name: 'Add people' }).click()
+  await page.locator('#pick-people').click()
+  await page.getByRole('option', { name: 'Sofia Alvarez' }).click()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Preview impact' }).click()
+  await expect(page.getByText('Gains Notion AI')).toBeVisible()
+  await audit(page, `${info.project.name} add-people`)
+})
+
 test('skip link is the first focusable element', async ({ page }) => {
   await page.goto('/employees')
   await page.keyboard.press('Tab')

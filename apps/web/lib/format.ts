@@ -38,3 +38,9 @@ export function formatDate(date: string | null | undefined, open = 'ongoing'): s
 
 export const slug = (text: string, sep = '_') =>
   text.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, sep).replace(new RegExp(`^${sep}+|${sep}+$`, 'g'), '')
+
+export const GROUP_MODE_LABEL: Record<'condition' | 'picked' | 'both', string> = {
+  condition: 'By conditions', picked: 'Hand-picked', both: 'Conditions and hand-picked',
+}
+
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`

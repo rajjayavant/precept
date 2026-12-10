@@ -49,6 +49,25 @@ export function rowSentence(r: Row, meta: Meta): string {
   return `${label} ${OPERATOR_WORDS[r.operator] ?? r.operator} ${shown || '…'}`
 }
 
+const leafRow = (c: Condition): Row | null => {
+  if ('inGroup' in c) return { kind: 'group', groupId: c.inGroup }
+  if ('employeeIn' in c) return { kind: 'people', employeeIds: c.employeeIn }
+  if ('attribute' in c) {
+    const v = c.value
+    const text = v === undefined || v === null ? '' : Array.isArray(v) ? v.map(String).join(',') : String(v)
+    return { kind: 'attribute', attribute: c.attribute, operator: c.operator, value: text }
+  }
+  return null
+}
+
+/** A stored condition as builder rows, or null when it is nested (shown read-only as text). */
+export function fromCondition(c: Condition): { mode: 'all' | 'any'; rows: Row[] } | null {
+  const list = 'all' in c ? { mode: 'all' as const, items: c.all } : 'any' in c ? { mode: 'any' as const, items: c.any } : null
+  if (!list) { const row = leafRow(c); return row ? { mode: 'all', rows: [row] } : null }
+  const rows = list.items.map(leafRow)
+  return rows.every((r): r is Row => r !== null) ? { mode: list.mode, rows } : null
+}
+
 export function conditionSentence(mode: 'all' | 'any', rows: Row[], meta: Meta): string {
   if (rows.length === 0) return mode === 'all' ? 'Everyone' : 'No one'
   return rows.map((r) => rowSentence(r, meta)).join(mode === 'all' ? ' and ' : ' or ')

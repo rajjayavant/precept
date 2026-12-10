@@ -14,8 +14,8 @@ export function ConditionBuilder({ mode, rows, meta, onMode, onRows, errorId }: 
       <div className="flex flex-wrap items-center gap-3">
         <span id="match-label" className="text-caption text-fg-2">People who match</span>
         <ToggleGroup type="single" variant="outline" value={mode} onValueChange={(v) => v && onMode(v === 'any' ? 'any' : 'all')} aria-labelledby="match-label">
-          <ToggleGroupItem value="all" className="h-8 px-3 data-[state=on]:bg-surface-3 data-[state=on]:text-fg">All of these</ToggleGroupItem>
-          <ToggleGroupItem value="any" className="h-8 px-3 data-[state=on]:bg-surface-3 data-[state=on]:text-fg">Any of these</ToggleGroupItem>
+          <ToggleGroupItem value="all" className="h-8 px-3 data-[state=on]:border-blue data-[state=on]:bg-blue/12 data-[state=on]:text-fg">All of these</ToggleGroupItem>
+          <ToggleGroupItem value="any" className="h-8 px-3 data-[state=on]:border-blue data-[state=on]:bg-blue/12 data-[state=on]:text-fg">Any of these</ToggleGroupItem>
         </ToggleGroup>
       </div>
       {rows.length > 0 && (

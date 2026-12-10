@@ -9,4 +9,8 @@ export const PAGES = [
   { name: 'rules', path: '/rules' },
   { name: 'rule-versions', path: '/rules/senior_vacation' },
   { name: 'rule-new', path: '/rules/new' },
+  { name: 'groups', path: '/groups' },
+  { name: 'group', path: '/groups/engineering-leads' },
+  { name: 'group-definition', path: '/groups/engineering-leads?tab=definition' },
+  { name: 'group-new', path: '/groups/new' },
 ] as const

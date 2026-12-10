@@ -1,5 +1,5 @@
 // Response shapes of API endpoints that are not plain core types.
-import type { AssignmentDiff, Assignment, ChangeLogEntry, Employee, Policy, PolicyCategory, Rule } from '@hr/core'
+import type { AssignmentDiff, Assignment, ChangeLogEntry, Employee, Group, Policy, PolicyCategory, Rule } from '@hr/core'
 
 export interface EmployeeListItem {
   employeeId: string; name: string; title: string; level: string; department: string
@@ -13,7 +13,15 @@ export interface RuleCategoryView {
   categoryKey: string; label: string; limit: 'one' | 'many'; required: boolean
   defaultPolicy: Policy | null; rules: RuleView[]
 }
-export interface GroupView { groupId: string; name: string; description: string | null; conditionText: string; memberCount: number }
+export type GroupMode = 'condition' | 'picked' | 'both'
+export interface GroupView { groupId: string; name: string; description: string | null; conditionText: string; memberCount: number; mode: GroupMode; usedBy: number }
+export type GroupRecordView = Group & { conditionText: string | null }
+export interface GroupPickView { employeeId: string; name: string; mode: 'include' | 'exclude'; validFrom: string; validTo: string | null; addedBy: string }
+export interface GroupDetail {
+  record: GroupRecordView; mode: GroupMode; history: GroupRecordView[]; picks: GroupPickView[]; memberCount: number
+  usedByRules: { ruleKey: string; name: string; status: Rule['status']; policyName: string }[]
+}
+export interface GroupMember { employeeId: string; name: string; via: 'condition' | 'picked' }
 export interface AttributeMeta { key: string; label: string; type: 'text' | 'choice' | 'number' | 'date' | 'yes_no' | 'employee'; options: string[] | null; ranked: boolean }
 export interface OperatorMeta { key: string; types: AttributeMeta['type'][]; value: 'none' | 'single' | 'list'; ordered: boolean }
 export interface Person { employeeId: string; name: string; employed: boolean }
@@ -27,3 +35,4 @@ export interface WriteResult {
   }
 }
 export interface ApiErrorBody { error: { code: string; message: string; details?: unknown } }
+export interface NamedGroup { groupId: string; name: string }

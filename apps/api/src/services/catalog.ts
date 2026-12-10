@@ -1,7 +1,7 @@
 // Read-side composition for configuration: attribute/operator metadata, categories,
 // rules with readable conditions and match counts, groups with members.
 import {
-  ATTRIBUTES, OPERATORS, describeCondition, groupMembersOn, isEmployedOn, employeeRecordOn, matchingEmployees, resolve,
+  ATTRIBUTES, OPERATORS, describeCondition, isEmployedOn, employeeRecordOn, matchingEmployees,
   type Dataset, type ISODate, type Id, type Rule,
 } from '@hr/core'
 import type { Repository } from '@hr/db'
@@ -57,26 +57,6 @@ export function catalogService({ repo, dataset, today }: { repo: Repository; dat
       const [data, versions] = await Promise.all([dataset.load(), repo.ruleVersions(ruleKey)])
       if (versions.length === 0) throw notFound(`Rule "${ruleKey}" not found`)
       return versions.map((r) => ruleView(data, r, today()))
-    },
-
-    async groups(date: ISODate) {
-      const data = await dataset.load()
-      return [...new Set(data.groups.map((g) => g.groupId))].sort().map((groupId) => {
-        const g = latest(data.groups.filter((x) => x.groupId === groupId))
-        return {
-          groupId, name: g?.name ?? groupId, description: g?.description ?? null,
-          conditionText: g?.condition ? describeCondition(g.condition, data) : 'Hand-picked only',
-          memberCount: groupMembersOn(data, groupId, date).length,
-        }
-      })
-    },
-
-    async groupMembers(groupId: Id, date: ISODate) {
-      const data = await dataset.load()
-      if (!data.groups.some((g) => g.groupId === groupId)) throw notFound(`Group "${groupId}" not found`)
-      return resolve(data, groupMembersOn(data, groupId, date), date).map((r) => ({
-        employeeId: r.employeeId, name: r.name, via: r.groups.find((g) => g.groupId === groupId)?.via ?? 'condition',
-      }))
     },
 
     /** Current people for pickers (manager, employeeIn). */

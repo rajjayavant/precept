@@ -2,8 +2,8 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { DateInput } from '@/components/form/DateInput'
 
-/** Pages that read ?date=: the employee list and an employee's page. */
-const supports = (path: string) => path === '/employees' || /^\/employees\/(?!new$)[^/]+$/.test(path)
+/** Pages that read ?date=: the employee and group lists, and one employee or group. */
+const supports = (path: string) => path === '/employees' || path === '/groups' || /^\/(employees|groups)\/(?!new$)[^/]+$/.test(path)
 
 export function AsOfDatePicker({ today, id = 'as-of', className }: { today: string; id?: string; className?: string }) {
   const path = usePathname()

@@ -1,5 +1,5 @@
 'use client'
-import { BookOpen, Search, Users } from 'lucide-react'
+import { BookOpen, Search, Users, UsersRound } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LogoMark } from '@/components/brand/LogoMark'
@@ -13,6 +13,7 @@ import { ThemeToggle } from './ThemeToggle'
 const NAV = [
   { href: '/employees', label: 'Employees', icon: Users },
   { href: '/rules', label: 'Rules', icon: BookOpen },
+  { href: '/groups', label: 'Groups', icon: UsersRound },
 ]
 
 const ACTIVE =

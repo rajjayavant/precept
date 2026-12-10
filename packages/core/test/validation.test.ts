@@ -83,15 +83,16 @@ describe('validateGroup', () => {
 
   test('condition checks apply to groups', () => {
     expect(validateGroup(sampleData, g('x', leaf('shoeSize', 'eq', 1))).map((e) => e.field)).toEqual(['condition.attribute'])
-    expect(validateGroup(sampleData, g('x', null))).toEqual([])
-    expect(validateGroup(sampleData, g('x', null, { name: ' ', validTo: '2025-01-01' })).map((e) => e.field)).toEqual(['name', 'validTo'])
+    expect(validateGroup(sampleData, g('x', null)).map((e) => e.message)).toEqual(['Add a condition or pick at least one person'])
+    expect(validateGroup(sampleData, g('pilot-program', null))).toEqual([]) // has picks already
+    expect(validateGroup(sampleData, g('x', null, { name: ' ', validTo: '2025-01-01' }), ['emp_tom']).map((e) => e.field)).toEqual(['name', 'validTo'])
   })
 
   test('cycles through inGroup are rejected, including self-reference', () => {
-    expect(validateGroup(sampleData, g('self', { inGroup: 'self' }))[0]?.message).toBe('Group conditions would form a loop: self → self')
+    expect(validateGroup(sampleData, g('self', { inGroup: 'self' }))[0]?.message).toBe("This group can't include itself")
     const data = { ...sampleData, groups: [...sampleData.groups, g('a', { inGroup: 'pilot-program' })] }
     const loop = validateGroup(data, g('pilot-program', { inGroup: 'a' }, { name: 'Pilot program' }))
-    expect(loop[0]?.message).toBe('Group conditions would form a loop: Pilot program → a → Pilot program')
+    expect(loop[0]?.message).toBe('This group can\'t include "a", because that group already includes this one (Pilot program → a → Pilot program)')
     expect(validateGroup(data, g('b', { inGroup: 'a' }))).toEqual([]) // a chain is fine
   })
 

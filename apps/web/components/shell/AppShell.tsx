@@ -4,16 +4,16 @@ import { SidebarProvider } from '@/components/ui/sidebar'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { Toaster } from '@/components/ui/sonner'
 import { useMediaQuery } from '@/lib/motion'
-import type { Person } from '@/lib/types'
+import type { NamedGroup, Person } from '@/lib/types'
 import { AppSidebar } from './AppSidebar'
 import { CommandPalette } from './CommandPalette'
 import { PaletteProvider } from './palette-context'
 import { TopBar } from './TopBar'
 
 /** Sidebar: full at >= 1024px, icons from 768px, off-canvas sheet below (shadcn's mobile mode). */
-export function AppShell({ children, today, people }: { children: ReactNode; today: string; people: Person[] }) {
+export function AppShell({ children, today, people, groups }: { children: ReactNode; today: string; people: Person[]; groups: NamedGroup[] }) {
   const wide = useMediaQuery('(min-width: 1024px)', true)
-  const names = Object.fromEntries(people.map((p) => [p.employeeId, p.name]))
+  const names = Object.fromEntries([...people.map((p) => [p.employeeId, p.name]), ...groups.map((g) => [g.groupId, g.name])])
   return (
     <TooltipProvider delayDuration={300}>
       <PaletteProvider>
@@ -25,7 +25,7 @@ export function AppShell({ children, today, people }: { children: ReactNode; tod
               {children}
             </main>
           </div>
-          <CommandPalette people={people} />
+          <CommandPalette people={people} groups={groups} />
         </SidebarProvider>
       </PaletteProvider>
       <Toaster position="bottom-right" />

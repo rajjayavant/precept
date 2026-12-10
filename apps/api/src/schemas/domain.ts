@@ -63,11 +63,16 @@ export const ruleSchema = z.strictObject({
   ...ruleFields, ruleId: id, version: z.number().int().positive(), createdBy: id, createdAt: z.string(),
 })
 
-export const groupSchema = z.strictObject({
-  groupId: id.regex(/^[a-z0-9-]+$/, 'Use lowercase letters, digits and dashes'), validFrom: isoDate,
-  validTo: isoDate.nullable().default(null), name: z.string().min(1), description: nullableText,
+const groupFields = {
+  validFrom: isoDate, validTo: isoDate.nullable().default(null), name: z.string().min(1), description: nullableText.default(null),
   condition: conditionSchema.nullable().default(null),
-})
+}
+const groupId = id.regex(/^[a-z0-9_-]+$/, 'Use lowercase letters, digits, dashes and underscores')
+
+export const groupSchema = z.strictObject({ groupId, ...groupFields })
+
+/** POST /groups: without groupId the server creates a new group; with one, a new record of it. */
+export const groupInputSchema = z.strictObject({ groupId: groupId.optional(), ...groupFields })
 
 // Compile-time checks that the schemas produce the core types.
 type Equal<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false

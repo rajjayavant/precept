@@ -1,7 +1,7 @@
 // Request bodies and query strings, one schema per endpoint shape.
 import { z } from 'zod'
 import { actorId, id, isoDate } from './common'
-import { conditionSchema, employeeChangesSchema, employeeSchema, groupSchema, ruleInputSchema, ruleSchema } from './domain'
+import { conditionSchema, employeeChangesSchema, employeeSchema, groupInputSchema, groupSchema, ruleInputSchema, ruleSchema } from './domain'
 
 const ids = z.array(id).default([])
 
@@ -10,7 +10,7 @@ export const changeSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('employee_updated'), employeeId: id, changes: employeeChangesSchema, effectiveFrom: isoDate }),
   z.strictObject({ type: z.literal('rule_saved'), rule: ruleSchema }),
   z.strictObject({ type: z.literal('rule_ended'), ruleKey: id, effectiveFrom: isoDate }),
-  z.strictObject({ type: z.literal('group_saved'), group: groupSchema }),
+  z.strictObject({ type: z.literal('group_saved'), group: groupSchema, include: z.array(id).optional(), exclude: z.array(id).optional(), actorId: id.optional() }),
   z.strictObject({ type: z.literal('group_picks_changed'), groupId: id, include: ids, exclude: ids, remove: ids, effectiveFrom: isoDate, actorId }),
 ])
 
@@ -20,7 +20,7 @@ export const addEmployeeBody = z.strictObject({ employee: employeeSchema, actorI
 export const updateEmployeeBody = z.strictObject({ changes: employeeChangesSchema, effectiveFrom: isoDate, actorId })
 export const saveRuleBody = z.strictObject({ rule: ruleInputSchema, actorId })
 export const endRuleBody = z.strictObject({ effectiveFrom: isoDate, actorId })
-export const saveGroupBody = z.strictObject({ group: groupSchema, actorId })
+export const saveGroupBody = z.strictObject({ group: groupInputSchema, include: ids, exclude: ids, actorId })
 export const picksBody = z.strictObject({ include: ids, exclude: ids, remove: ids, effectiveFrom: isoDate, actorId })
 export const reconcileBody = z.strictObject({ from: isoDate, to: isoDate }).refine((b) => b.from <= b.to, '"from" must not be after "to"')
 export const rulesQuery = z.object({ category: z.string().optional() })

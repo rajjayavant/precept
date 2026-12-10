@@ -4,6 +4,7 @@ import { catalogService } from './catalog'
 import { changeService } from './changes'
 import { dailyJobService } from './daily-job'
 import { datasetService } from './dataset'
+import { groupService } from './groups'
 import { queryService } from './queries'
 import { timeReconcileService } from './reconcile-time'
 
@@ -17,6 +18,7 @@ export function createServices({ db, today }: AppDeps) {
     today,
     queries: queryService({ repo, dataset }),
     catalog: catalogService({ repo, dataset, today }),
+    groups: groupService({ dataset, today }),
     changes: changeService({ db, repo, dataset, today }),
     time,
     daily: dailyJobService({ db, repo, time, today }),

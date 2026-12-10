@@ -46,7 +46,8 @@ export type Change =
   | { type: 'employee_updated'; employeeId: Id; changes: EmployeeChanges; effectiveFrom: ISODate }
   | { type: 'rule_saved'; rule: Rule } // new rule, or new version of an existing ruleKey
   | { type: 'rule_ended'; ruleKey: Id; effectiveFrom: ISODate }
-  | { type: 'group_saved'; group: Group } // new group, or new record of an existing groupId
+  /** New group, or a new record of an existing groupId. A new group can start with picks (from group.validFrom). */
+  | { type: 'group_saved'; group: Group; include?: Id[]; exclude?: Id[]; actorId?: Id }
   | { type: 'group_picks_changed'; groupId: Id; include: Id[]; exclude: Id[]; remove: Id[]; effectiveFrom: ISODate; actorId: Id }
 
 export interface AssignmentDiff {

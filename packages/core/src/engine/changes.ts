@@ -1,6 +1,6 @@
 // applyChange: the dataset after a change. Pure: returns new arrays and objects, never mutates.
 // It does not validate; call validateRule / validateGroup first.
-import type { Dataset, Employee, GroupPick, ISODate } from '../types/domain'
+import type { Dataset, Employee, GroupPick, ISODate, Id } from '../types/domain'
 import type { Change } from '../types/engine'
 import { isOnDate } from '../lib/dates'
 
@@ -36,20 +36,28 @@ export function applyChange(data: Dataset, change: Change): Dataset {
 
     case 'group_saved': {
       const { group } = change
-      return { ...data, groups: [...closeOn(data.groups, (g) => g.groupId === group.groupId, group.validFrom), group] }
+      const groups = [...closeOn(data.groups, (g) => g.groupId === group.groupId, group.validFrom), group]
+      const picks = picksFrom(group.groupId, change.include ?? [], change.exclude ?? [], group.validFrom, change.actorId ?? 'system')
+      if (picks.length === 0) return { ...data, groups }
+      const touched = new Set(picks.map((p) => p.employeeId))
+      const kept = closeOn(data.groupPicks, (p) => p.groupId === group.groupId && touched.has(p.employeeId), group.validFrom)
+      return { ...data, groups, groupPicks: [...kept, ...picks] }
     }
 
     case 'group_picks_changed': {
       const { groupId, effectiveFrom, actorId } = change
       const touched = new Set([...change.include, ...change.exclude, ...change.remove])
       const kept = closeOn(data.groupPicks, (p) => p.groupId === groupId && touched.has(p.employeeId), effectiveFrom)
-      const added: GroupPick[] = [
-        ...change.include.map((employeeId) => ({ employeeId, mode: 'include' as const })),
-        ...change.exclude.map((employeeId) => ({ employeeId, mode: 'exclude' as const })),
-      ].map(({ employeeId, mode }) => ({ groupId, employeeId, mode, validFrom: effectiveFrom, validTo: null, addedBy: actorId }))
-      return { ...data, groupPicks: [...kept, ...added] }
+      return { ...data, groupPicks: [...kept, ...picksFrom(groupId, change.include, change.exclude, effectiveFrom, actorId)] }
     }
   }
+}
+
+function picksFrom(groupId: Id, include: readonly Id[], exclude: readonly Id[], validFrom: ISODate, addedBy: Id): GroupPick[] {
+  return [
+    ...include.map((employeeId) => ({ employeeId, mode: 'include' as const })),
+    ...exclude.map((employeeId) => ({ employeeId, mode: 'exclude' as const })),
+  ].map(({ employeeId, mode }) => ({ groupId, employeeId, mode, validFrom, validTo: null, addedBy }))
 }
 
 function updateEmployee(employees: readonly Employee[], change: Extract<Change, { type: 'employee_updated' }>): Employee[] {
